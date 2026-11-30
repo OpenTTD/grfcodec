@@ -27,6 +27,7 @@
 #include<errno.h>
 #include<cstdlib>
 #include<vector>
+#include<algorithm>
 
 
 #include"nforenum.h"
