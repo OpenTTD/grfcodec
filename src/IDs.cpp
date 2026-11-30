@@ -25,6 +25,7 @@
 #include <cassert>
 #include <fstream>
 #include <errno.h>
+#include <cstdint>
 #include <cstdlib>
 #include <vector>
 #include <algorithm>
@@ -60,7 +61,7 @@ public:
 	void Define(uint);
 	bool IsDefined(uint);
 	static void Clear();
-	std::vector<uchar> specials;
+	std::vector<uint8_t> specials;
 private:
 	TextIDs();
 	friend Singleton;

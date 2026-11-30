@@ -27,8 +27,10 @@
 #else
 #include <vector>
 #endif
+#include <algorithm>
 #include <cassert>
 #include <errno.h>
+#include <cstdint>
 #include <cstdlib>
 #include <map>
 #include <set>
@@ -96,22 +98,21 @@ A backslash is used to escape nulls that are not end-of-string characters
 char FF is undef
 */
 
-typedef std::basic_string<uchar> ustring;
 typedef std::vector<int> int_str;
 
 class PropData{
 public:
 	PropData(){}
 	void Init(FILE*,bool);
-	uchar GetData(uint)const;
-	uint GetLength()const{return(uint)length.length();}
+	uint8_t GetData(uint)const;
+	uint GetLength() const { return static_cast<uint>(length.size()); }
 	const PropData &GetVarLength(int) const;
 	uint GetValue(uint&,const int_str&)const;
 	uint maxfirst(int prop) const { return idRange[prop] & 0xFF; }
 	uint maxlast(int prop) const { return (idRange[prop] >> 8) & 0xFF; }
 	std::vector<PropData> data;
 private:
-	ustring length;
+	std::vector<uint8_t> length;
 	std::vector<uint> idRange;
 	void readString(FILE*,bool);
 	int CountFE();
@@ -134,8 +135,8 @@ void Check0(PseudoSprite&str){
 	Check0::Instance().Check(str);
 }
 
-uchar PropData::GetData(unsigned int prop)const{
-	return prop<length.length()?length[prop]:(uchar)0xFF;
+uint8_t PropData::GetData(unsigned int prop)const{
+	return prop < length.size() ? length[prop] : (uint8_t)0xFF;
 }
 
 const PropData &PropData::GetVarLength(int prop) const {
@@ -199,15 +200,12 @@ void PropData::readString(FILE*pFile, bool withIDs){
 			else
 				idRange.push_back(0);
 		}
-		length.append(1,(char)ch);
+		length.push_back(static_cast<uint8_t>(ch));
 	}while(true);
 }
 
 int PropData::CountFE(){
-	int ret=0;
-	size_t start=0;
-	while((start=length.find_first_of((unsigned char)0xFE,start)+1)!=0)ret++;
-	return ret;
+	return static_cast<int>(std::count(length.begin(), length.end(), 0xFE));
 }
 
 class Prop08Tracking {
@@ -453,7 +451,7 @@ void Check0::Check(PseudoSprite&str){
 
 bool Check0::CheckVar(uint&str_loc,PseudoSprite&str,const PropData&vdata,bool canaddblank,bool appendeol,int_str decoded)const{
 	bool findPipe=false;
-	uchar ch;
+	uint8_t ch;
 	int_str pass;
 	uint orig_loc=str_loc,vdatalen=vdata.GetLength();
 	bool addblank=false;
@@ -491,7 +489,7 @@ bool Check0::CheckVar(uint&str_loc,PseudoSprite&str,const PropData&vdata,bool ca
 			uint lhs=vdata.GetValue(++i,decoded);
 			uint rhs=vdata.GetValue(++i,decoded);
 			const PropData &vdata2 = vdata.GetVarLength(i);
-			uchar data=vdata.GetData(++i);
+			uint8_t data=vdata.GetData(++i);
 			if ((lhs == rhs) == (ch == 'n')) break;
 			if(data=='a'){
 				IssueMessage(ERROR,UNKNOWN_ACT0_DATA,str_loc);
@@ -512,7 +510,7 @@ bool Check0::CheckVar(uint&str_loc,PseudoSprite&str,const PropData&vdata,bool ca
 
 		case 'r': {
 			const PropData &vdata2 = vdata.GetVarLength(i);
-			uchar repeat_data=vdata.GetData(++i);
+			uint8_t repeat_data=vdata.GetData(++i);
 			uint times=vdata.GetValue(++i,decoded);
 			if(repeat_data==0xFE){
 				for(uint j=0;j<times;j++)
@@ -528,7 +526,7 @@ bool Check0::CheckVar(uint&str_loc,PseudoSprite&str,const PropData&vdata,bool ca
 
 		case '*': {
 			const PropData &vdata2 = vdata.GetVarLength(i);
-			uchar repeat_data=vdata.GetData(++i);
+			uint8_t repeat_data=vdata.GetData(++i);
 			int term_len=vdata.GetData(++i);
 			uint term;
 			uint(PseudoSprite::*ExtractTerm)(uint)const;
