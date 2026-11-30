@@ -324,7 +324,7 @@ PseudoSprite&PseudoSprite::SetHex(uint i,uint num){while(num--)beauty[i++]=HEX;r
 PseudoSprite&PseudoSprite::SetAllHex(){beauty.clear();return*this;}
 PseudoSprite&PseudoSprite::SetUTF8(uint i,uint len){
 	while(--len)
-		beauty[i++]=uchar(UTF8|NOBREAK);
+		beauty[i++]=static_cast<uint8_t>(UTF8|NOBREAK);
 	beauty[i++]=UTF8;
 	return*this;
 }
@@ -477,7 +477,7 @@ PseudoSprite&PseudoSprite::SetGRFID(uint i){
 PseudoSprite&PseudoSprite::SetByteAt(uint off,uint byte){
 	VERIFY(off<packed.length(),off);
 	assert(byte<0x100);
-	packed[off]=(uchar)byte;
+	packed[off] = static_cast<uint8_t>(byte);
 	SetHex(off);		// Remove any escape the beautifier might have generated from the old value.
 	return*this;
 }
@@ -485,24 +485,24 @@ PseudoSprite&PseudoSprite::SetByteAt(uint off,uint byte){
 PseudoSprite&PseudoSprite::SetWordAt(uint off, uint word){
 	VERIFY(off+1<packed.length(),off);
 	assert(word<0x10000);
-	packed[off]=(uchar)word;
-	packed[off+1]=(uchar)(word>>8);
+	packed[off] = static_cast<uint8_t>(word);
+	packed[off + 1] = static_cast<uint8_t>(word >> 8);
 	SetHex(off,2);		// Remove any escape the beautifier might have generated from the old value.
 	return*this;
 }
 
 PseudoSprite&PseudoSprite::SetDwordAt(uint off, uint dword){
 	VERIFY(off+3<packed.length(),off);
-	packed[off]=(uchar)dword;
-	packed[off+1]=(uchar)(dword>>8);
-	packed[off+2]=(uchar)(dword>>16);
-	packed[off+3]=(uchar)(dword>>24);
+	packed[off + 0] = static_cast<uint8_t>(dword);
+	packed[off + 1] = static_cast<uint8_t>(dword >> 8);
+	packed[off + 2] = static_cast<uint8_t>(dword >> 16);
+	packed[off + 3] = static_cast<uint8_t>(dword >> 24);
 	SetHex(off,4);		// Remove any escape the beautifier might have generated from the old value.
 	return*this;
 }
 
 
-PseudoSprite&PseudoSprite::Append(uchar byte){
+PseudoSprite&PseudoSprite::Append(uint8_t byte) {
 	context.resize(Length()+1);
 	context[Length()]=context[Length()-1];
 	context[Length()-1].clear();
@@ -531,7 +531,7 @@ uint PseudoSprite::LinkSafeExtractByte(uint offs)const{
 	VERIFY(IsValid(),IsValid());
 	if(Length()<=offs)
 		throw offs|1<<24;
-	return(uchar)packed[offs];
+	return static_cast<uint8_t>(packed[offs]);
 }
 
 uint PseudoSprite::ExtractByte(uint offs)const{
