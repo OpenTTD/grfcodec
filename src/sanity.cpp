@@ -44,8 +44,8 @@ bool _base_grf = false;
 class features : public Singleton<features> {
 public:
 	struct featdat{
-		uchar validbits;
-		uchar act2type;
+		uint8_t validbits;
+		uint8_t act2type;
 	};
 	std::vector<featdat> data;
 private:
@@ -56,8 +56,8 @@ private:
 features::features(){
 	FILE*pFile=myfopen(feat);
 	data.resize(GetCheckByte(feat) + 1); // +1 as data file contains the maximum feature, not the number of features.
-	for (featdat &f : data) f.validbits = (uchar)GetCheckByte(feat);
-	for (featdat &f : data) f.act2type = (uchar)GetCheckByte(feat);
+	for (featdat &f : data) f.validbits = static_cast<uint8_t>(GetCheckByte(feat));
+	for (featdat &f : data) f.act2type = static_cast<uint8_t>(GetCheckByte(feat));
 	fclose(pFile);
 }
 
@@ -71,7 +71,7 @@ bool IsValid2Feature(uint feat){
 	return features::Instance().data[feat].act2type != 0xFF;
 }
 
-uchar Get2Type(uint feat){
+uint8_t Get2Type(uint feat) {
 	if (feat > features::Instance().data.size()) return 0xFF;
 	return features::Instance().data[feat].act2type;
 }
