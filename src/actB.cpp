@@ -19,6 +19,7 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
+#include<cstdint>
 #include<fstream>
 #include<string>
 
@@ -35,7 +36,7 @@
 class B : public Singleton<B> {
 public:
 	uint maxSeverity;
-	std::vector<uchar> data;
+	std::vector<uint8_t> data;
 private:
 	B();
 	friend Singleton;
