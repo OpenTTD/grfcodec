@@ -92,15 +92,17 @@ PseudoSprite& PseudoSprite::Extract(PseudoSprite::BaseSeqAccess &b, uint off) {
 	return *this;
 }
 
-#define cur_pos() ((uint)out.str().length()-1)
+#define cur_pos() ((uint)out.str().length() - 1)
 #define next_pos() ((uint)out.str().length())
-#define cur_context() (context[cur_pos()])
-#define ProcessWhite()\
-	if(white!=""){\
-		if(white[white.length()-1]==' '&&!GetState(CONVERTONLY))white=white.substr(0,white.length()-1);\
-		if((cur_context()!=""&&cur_context().find('\n')!=NPOS)||GetState(CONVERTONLY))cur_context()+=white;\
-		white="";\
-	}else ((void)0)
+#define ProcessWhite() \
+	if (!white.empty()) { \
+		if (white.back() == ' ' && !GetState(CONVERTONLY)) white.pop_back(); \
+		size_t cur_pos = cur_pos(); \
+		if (cur_pos >= context.size()) context.resize(cur_pos + 1); \
+		std::string &ctxt = context[cur_pos]; \
+		if (ctxt.find('\n') != NPOS || GetState(CONVERTONLY)) ctxt += white; \
+		white.clear(); \
+	}
 
 PseudoSprite::PseudoSprite(const std::string&sprite,int oldspritenum):
 	orig(sprite),
@@ -267,11 +269,9 @@ PseudoSprite::PseudoSprite(const std::string&sprite,int oldspritenum):
 		}
 	}
 	packed=out.str();
-	if(white!=""&&Length()){
-		if(white[white.length()-1]==' '&&!GetState(CONVERTONLY))white=white.substr(0,white.length()-1);
-		if((cur_context()!=""&&cur_context().find('\n')!=NPOS)||GetState(CONVERTONLY))cur_context()+=white;
-		white="";
-	};
+	if (Length()) {
+		ProcessWhite();
+	}
 }
 
 void PseudoSprite::LinkBytes(int count, size_t e){
@@ -558,31 +558,53 @@ uint PseudoSprite::ExtractDword(uint offs)const{
 	}
 }
 
-void PseudoSprite::AddComment(const std::string&str,uint i){
-	if(i==(uint)-1)NoBeautify();
-	else if(context[i]=="")context[i]+='\n'+str+'\n';
-	else if(context[i][context[i].length()-1]=='\n')context[i]+=str+'\n';
-	else{
-		uint offs=(uint)context[i].find_last_of('\n')+1;
-		context[i]=context[i].substr(0,offs)+str+context[i].substr(offs);
+void PseudoSprite::AddComment(const std::string &str, uint i) {
+	if (i == (uint)-1) {
+		NoBeautify();
+	} else {
+		if (i >= context.size()) context.resize(i + 1);
+
+		if (context[i].empty()) {
+			context[i] = '\n' + str + '\n';
+		} else if (context[i][context[i].length() - 1] == '\n') {
+			context[i] += str + '\n';
+		} else {
+			size_t offs = context[i].find_last_of('\n') + 1;
+			context[i] = context[i].substr(0, offs) + str + context[i].substr(offs);
+		}
 	}
 }
 
-void PseudoSprite::TrailComment(const std::string&str,uint i){
-	if(i==(uint)-1)NoBeautify();
-	else if(context[i]=="")context[i]=str+'\n';
-	else if(context[i][0]!='\n')return;
-	else context[i]=str+'\n'+context[i];
+void PseudoSprite::TrailComment(const std::string &str, uint i) {
+	if (i == (uint)-1) {
+		NoBeautify();
+	} else {
+		if (i >= context.size()) context.resize(i + 1);
+
+		if (context[i].empty()) {
+			context[i] = str + '\n';
+		} else if (context[i][0] == '\n') {
+			context[i] = str + '\n' + context[i];
+		}
+	}
 }
 
 void PseudoSprite::AddBlank(uint i){
-	if(i==(uint)-1)NoBeautify();
-	else if(context[i]=="")context[i]="\n\n";
-	else if(!Length())context[i]+='\n';
-	else{
-		std::string::size_type offs=context[i].find_first_of('\n');
-		if(offs==NPOS||context[i].substr(offs,2)!="\n\n")
-			context[i]=context[i].substr(0,offs)+'\n'+context[i].substr(offs);
+	if (i == (uint)-1) {
+		NoBeautify();
+	} else {
+		if (i >= context.size()) context.resize(i + 1);
+
+		if (context[i] == "") {
+			context[i] = "\n\n";
+		} else if (Length() == 0) {
+			context[i] += '\n';
+		} else {
+			size_t offs = context[i].find_first_of('\n');
+			if(offs == NPOS || context[i].substr(offs, 2) != "\n\n") {
+				context[i] = context[i].substr(0, offs) + '\n' + context[i].substr(offs);
+			}
+		}
 	}
 }
 
