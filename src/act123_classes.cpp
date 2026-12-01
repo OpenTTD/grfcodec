@@ -353,23 +353,25 @@ void varRange::AddRangeInternal(uint min,uint max,RenumMessageId unreachable){
 	bool obscured=false,repeat;
 	do{
 		repeat=false;
-		for(int i=0;i<(int)ranges.size();i++){
-			if(min>=ranges[i].min&&min<=ranges[i].max){
-				if(ranges[i].max>=dflt.max){
+		for (const range &range : ranges) {
+			if (min >= range.min && min <= range.max) {
+				if (range.max >= dflt.max) {
 					IssueMessage(WARNING1,unreachable,num);
 					return;
 				}
 				repeat=obscured=true;
-				min=ranges[i].max+1;
+				min = range.max + 1;
 			}
-			if(max>=ranges[i].min&&max<=ranges[i].max){
-				if(ranges[i].min<=dflt.min){
+
+			if (max >= range.min && max <= range.max) {
+				if (range.min <= dflt.min) {
 					IssueMessage(WARNING1,unreachable,num);
 					return;
 				}
 				repeat=obscured=true;
-				max=ranges[i].min-1;
+				max = range.min - 1;
 			}
+
 			if(min>max){
 				IssueMessage(WARNING1,unreachable,num);
 				return;

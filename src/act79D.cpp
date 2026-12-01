@@ -158,15 +158,16 @@ void Init7(){
 
 void final7(){
 	bool header=false;
-	for(uint i=0;i<jumps.size();i++)
-		if(!IsLabel(jumps[i].skips)&&jumps[i].skips+jumps[i].spriteno>_spritenum){
+	for (const act7 &jump : jumps) {
+		if (!IsLabel(jump.skips) && jump.skips + jump.spriteno > _spritenum) {
 			if(!header){
 				header=true;
 				IssueMessage(WARNING2,LONG_JUMPLEAD);
 				IssueMessage(WARNING2,UNEXP_EOF_LONGJUMP);
 			}
-			IssueMessage(WARNING2,LONG_JUMP,jumps[i].act,jumps[i].spriteno);
+			IssueMessage(WARNING2, LONG_JUMP, jump.act, jump.spriteno);
 		}
+	}
 }
 
 bool CheckD(PseudoSprite&data,uint length){
