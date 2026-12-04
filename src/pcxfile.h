@@ -27,13 +27,11 @@
 
 /** Definition of a common pixel in GRFCodec's realm. */
 struct CommonPixel {
-	uint8_t r; ///< Red-channel
-	uint8_t g; ///< Green-channel
-	uint8_t b; ///< Blue-channel
-	uint8_t a; ///< Alpha-channel
-	uint8_t m; ///< Remap-channel
-
-	explicit CommonPixel(uint8_t r = 0, uint8_t g = 0, uint8_t b = 0, uint8_t a = 0, uint8_t m = 0) : r(r), g(g), b(b), a(a), m(m) {}
+	uint8_t r = 0; ///< Red-channel
+	uint8_t g = 0; ///< Green-channel
+	uint8_t b = 0; ///< Blue-channel
+	uint8_t a = 0; ///< Alpha-channel
+	uint8_t m = 0; ///< Remap-channel
 
 	bool IsTransparent(bool rgba) const
 	{
@@ -62,15 +60,6 @@ struct CommonPixel {
 		}
 		if (has_mask) this->m = *buffer++;
 		return buffer;
-	}
-
-	void MakeTransparent()
-	{
-		this->r = 0;
-		this->g = 0;
-		this->b = 0;
-		this->a = 0;
-		this->m = 0;
 	}
 };
 
