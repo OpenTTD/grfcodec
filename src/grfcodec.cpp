@@ -473,7 +473,7 @@ static int encode(const char *file, const char *dir, int compress, int *colourma
 				fputc(0xff, grf);
 				cfwrite(action, sprite.GetData(),1,size,grf);
 				if(i == 0 && sprite.size() == 4){
-					int reported = *((S32*)sprite.GetData());
+					int reported = *((int32_t*)sprite.GetData());
 					reported = BE_SWAP32(reported) + 1;
 					if(reported != info.size() && !_quiet)
 						fprintf(stderr, "%s:1: Warning: Found %d %s sprites than sprite 0 reports.\n",
@@ -577,9 +577,9 @@ foundlast:
 						info.imgsize = info.sx * info.sy;
 					}
 
-					U8 bytes_per_pixel=(has_mask?1:0)+(rgba?4:0);
-					U8 *compressed_chunked = NULL;
-					U8 *compressed_regular = NULL;
+					uint8_t bytes_per_pixel=(has_mask?1:0)+(rgba?4:0);
+					uint8_t *compressed_chunked = NULL;
+					uint8_t *compressed_regular = NULL;
 					long compressed_size_chunked = 1 << 30;
 					long compressed_size_regular = 1 << 30;
 					long uncompressed_size_chunked = 0;
@@ -591,7 +591,7 @@ foundlast:
 						compressed_size_chunked = encodetile(&compressed_chunked, &uncompressed_size_chunked, image, info.imgsize*bytes_per_pixel, info.sx, info.sy, inf, compress, i, has_mask, rgba, grfcontversion);
 					}
 					if (!force_chunk || _best_compression) {
-						U8 *imgbuffer = (U8*)malloc(info.imgsize*bytes_per_pixel);
+						uint8_t *imgbuffer = (uint8_t*)malloc(info.imgsize*bytes_per_pixel);
 						if (!imgbuffer) {
 							fprintf(stderr, "%s:%d: Error: can't allocate sprite memory (%ld bytes)\n", file, i, info.imgsize);
 							exit(2);
@@ -677,7 +677,7 @@ static void read_grf_sprite_offsets(FILE *grf)
 	fseek(grf, pos, SEEK_SET);
 }
 
-static int decode(const char *file, const char *dir, const U8 *palette, int box, int width, int height, int *colourmap, int useplaintext)
+static int decode(const char *file, const char *dir, const uint8_t *palette, int box, int width, int height, int *colourmap, int useplaintext)
 {
 	int count, result, lastpct = -1;
 	FILE *grf, *info;
@@ -716,7 +716,7 @@ static int decode(const char *file, const char *dir, const U8 *palette, int box,
 	fseek(grf, 0, SEEK_SET);
 
 	static const char *action = "reading header";
-	U8 buffer[sizeof(header)];
+	uint8_t buffer[sizeof(header)];
 	cfread(action, buffer, 1, sizeof(buffer), grf);
 	int grfcontversion = memcmp(buffer, header, sizeof(header)) == 0 ? 2 : 1;
 
@@ -813,11 +813,11 @@ static int decode(const char *file, const char *dir, const U8 *palette, int box,
 	return 0;
 }
 
-static U8 *readpal(const char *filearg)
+static uint8_t *readpal(const char *filearg)
 {
 	enum paltype { UNK, BCP, PSP, GPL };
 	paltype type = UNK;
-	static U8 pal[256*3];
+	static uint8_t pal[256*3];
 
 	if (!strnicmp(filearg, "bcp:", 4))
 		type = BCP;
@@ -879,9 +879,9 @@ gpl_error:
 				fprintf(stderr, "%s: Error: reading palette.\n", filearg);
 				exit(1);
 			}
-			pal[3*i] = (U8) r;
-			pal[3*i+1] = (U8) g;
-			pal[3*i+2] = (U8) b;
+			pal[3*i] = (uint8_t) r;
+			pal[3*i+1] = (uint8_t) g;
+			pal[3*i+2] = (uint8_t) b;
 			while (fgets(fmt, sizeof(fmt), f) != NULL && fmt[strlen(fmt)-1] != '\n' ) {}// color name
 		}
 		break;
@@ -905,7 +905,7 @@ static SpriteSheetFormat setoutputformat(const char *formatarg)
 }
 
 // find default palette
-static U8* findpal(char *grffile)
+static uint8_t* findpal(char *grffile)
 {
 	char base[MAXFILE];
 	char *bs;
@@ -939,7 +939,7 @@ int main(int argc, char **argv)
 	char *grffile = NULL;
 	int action = 0;
 	int width = 800, height = 16000, box = 16, compress = 1;
-	U8 *palette = NULL;
+	uint8_t *palette = NULL;
 	int *colourmap = NULL;
 	int useplaintext = 1;
 	int grfcontversion = 1;

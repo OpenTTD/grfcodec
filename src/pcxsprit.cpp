@@ -80,7 +80,7 @@ void pcxwrite::filedone(int final)
 	}
 }
 
-void pcxwrite::setcolours(U8 bg, U8 bord, int skip)
+void pcxwrite::setcolours(uint8_t bg, uint8_t bord, int skip)
 {
 	background.m = bg;
 	border.m = bord;
@@ -246,7 +246,7 @@ void pcxwrite::writepal()
 	fseek(curfile, oldpos, SEEK_SET);
 }
 
-void pcxwrite::setpalette(const U8 *palette)
+void pcxwrite::setpalette(const uint8_t *palette)
 {
 	pcxwrite::palette = palette;
 }
@@ -335,7 +335,7 @@ void pcxread::readheader()
 	}
 
 	fseek(curfile,-768,SEEK_END);
-	U8 palette[768];
+	uint8_t palette[768];
 
 	if (fread(palette,1,768,curfile) != 768 ) {
 		fprintf(stderr, "%s: Could not read palette from PCX file!\n", this->filename());

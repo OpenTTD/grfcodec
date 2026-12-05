@@ -30,12 +30,12 @@ class pcxwrite : public pcxfile, public spritestorage {
 	void writeheader();
 	void writepal();
 
-	void setcolours(U8 bg, U8 bord, int skip);
-	void setpalette(const U8 *palette);
+	void setcolours(uint8_t bg, uint8_t bord, int skip);
+	void setpalette(const uint8_t *palette);
 	//void setpalette(FILE *palfile);
 
 	protected:
-	const U8 *palette;
+	const uint8_t *palette;
 
 	private:
 	void showspriteno();

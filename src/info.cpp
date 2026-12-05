@@ -16,9 +16,9 @@
 
 extern bool _interactive;
 
-int makeint(U8 low, S8 high)
+int makeint(uint8_t low, int8_t high)
 {
-	S16 combined;
+	int16_t combined;
 
 	combined = (high << 8) | low;
 	return combined;
@@ -334,7 +334,7 @@ void infowriter::addsprite(bool first, const char *filename, int x, int y, Sprit
 	boxes.push_back(std::make_unique<BoxSprite>(first, filename, x, y, info));
 }
 
-void infowriter::adddata(uint size, U8 *data)
+void infowriter::adddata(uint size, uint8_t *data)
 {
 	boxes.push_back(std::make_unique<BoxData>(size, data));
 }

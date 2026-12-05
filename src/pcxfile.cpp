@@ -269,7 +269,7 @@ void pcxfile::putpixel(int x, int y, CommonPixel colour)
 	band[subofsy(y, 1)][subofsx(x, 1)] = colour;
 }
 
-/*U8 pcxfile::getpixel(int x, int y)
+/*uint8_t pcxfile::getpixel(int x, int y)
 {
 	int sx = subofsx(x, 0);
 	int sy = subofsy(y, 0);
@@ -339,7 +339,7 @@ void pcxfile::startdecoding()
 void pcxfile::encodebytes(const CommonPixel *buffer, int num)
 {
 	int thisrun;
-	U8 byte;
+	uint8_t byte;
 
 	if (codecing != 1) {
 		printf("%s: I'm not encoding, but got a byte?\n", this->filename());
@@ -365,7 +365,7 @@ void pcxfile::encodebytes(const CommonPixel *buffer, int num)
 
 void pcxfile::encodebytes(const CommonPixel &pixel, int num)
 {
-	U8 byte = pixel.m;
+	uint8_t byte = pixel.m;
 	int thisrun;
 
 	if (codecing != 1) {
@@ -387,7 +387,7 @@ void pcxfile::encodebytes(const CommonPixel &pixel, int num)
 
 void pcxfile::decodebytes(CommonPixel buffer[], int num)
 {
-	U8 byte = 0;
+	uint8_t byte = 0;
 	int thisrun, used;
 
 	if (codecing != 2) {

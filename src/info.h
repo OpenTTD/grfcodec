@@ -45,9 +45,9 @@ struct Box {
 };
 
 struct BoxData : Box {
-	BoxData(uint size, U8 *data) : Box(isdata), size(size), data(data) {}
+	BoxData(uint size, uint8_t *data) : Box(isdata), size(size), data(data) {}
 	uint size;
-	U8 *data;
+	uint8_t *data;
 };
 
 struct BoxSprite : Box {
@@ -65,7 +65,7 @@ class infowriter : public spriteinfowriter {
 
 	void flush();
 	virtual void addsprite(bool first, const char *filename, int x, int y, SpriteInfo info);
-	virtual void adddata(uint size, U8 *data);
+	virtual void adddata(uint size, uint8_t *data);
 
 	void done(int count);
 

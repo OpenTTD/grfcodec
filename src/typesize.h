@@ -27,15 +27,6 @@
 #define HAVE_LONGS
 #define HAVE_LONGLONGS
 
-typedef   int8_t S8;
-typedef  uint8_t U8;
-typedef  int16_t S16;
-typedef uint16_t U16;
-typedef  int32_t S32;
-typedef uint32_t U32;
-typedef  int64_t S64;
-typedef uint64_t U64;
-
 #ifndef _MSC_VER
 #define strnicmp strncasecmp
 #define stricmp strcasecmp
@@ -63,20 +54,20 @@ void checksizes()
 {
   if (
 #ifdef HAVE_BYTES
-	(sizeof( S8) != 1) ||
-	(sizeof( U8) != 1) ||
+	(sizeof( int8_t) != 1) ||
+	(sizeof( uint8_t) != 1) ||
 #endif
 #ifdef HAVE_SHORTS
-	(sizeof(S16) != 2) ||
-	(sizeof(U16) != 2) ||
+	(sizeof(int16_t) != 2) ||
+	(sizeof(uint16_t) != 2) ||
 #endif
 #ifdef HAVE_LONGS
-	(sizeof(S32) != 4) ||
-	(sizeof(U32) != 4) ||
+	(sizeof(int32_t) != 4) ||
+	(sizeof(uint32_t) != 4) ||
 #endif
 #ifdef HAVE_LONGLONGS
-	(sizeof(S64) != 8) ||
-	(sizeof(U64) != 8) ||
+	(sizeof(int64_t) != 8) ||
+	(sizeof(uint64_t) != 8) ||
 #endif
 	(0)	// the ||(0) is so that all previous lines can end in ||
      )
@@ -84,20 +75,20 @@ void checksizes()
 		printf("Fatal: Incorrectly sized variables.\n");
 #define PRINT_SZ(t,s) printf("%s size = %d, expected = %d\n", #t, (int)sizeof(t), s)
 #ifdef HAVE_BYTES
-			PRINT_SZ(S8,1);
-			PRINT_SZ(U8,1);
+			PRINT_SZ(int8_t,1);
+			PRINT_SZ(uint8_t,1);
 #endif
 #ifdef HAVE_SHORTS
-			PRINT_SZ(S16,2);
-			PRINT_SZ(U16,2);
+			PRINT_SZ(int16_t,2);
+			PRINT_SZ(uint16_t,2);
 #endif
 #ifdef HAVE_LONGS
-			PRINT_SZ(S32,4);
-			PRINT_SZ(U32,4);
+			PRINT_SZ(int32_t,4);
+			PRINT_SZ(uint32_t,4);
 #endif
 #ifdef HAVE_LONGLONGS
-			PRINT_SZ(S64,8);
-			PRINT_SZ(U64,8);
+			PRINT_SZ(int64_t,8);
+			PRINT_SZ(uint64_t,8);
 #endif
 #undef PRINT_SZ
 		exit(254);
@@ -107,15 +98,15 @@ void checksizes()
 #endif /* DOCHECK */
 
 union multitype {
-	U32 u32;
-	S32 s32;
-	U16 u16[2];
-	S16 s16[2];
-	U8  u8[4];
-	S8  s8[4];
+	uint32_t u32;
+	int32_t s32;
+	uint16_t u16[2];
+	int16_t s16[2];
+	uint8_t u8[4];
+	int8_t s8[4];
 };
 
-static constexpr U16 BE_SWAP16(U16 value)
+static constexpr uint16_t BE_SWAP16(uint16_t value)
 {
 	if constexpr (std::endian::native == std::endian::big) {
 		return (value >> 8) | (value << 8);
@@ -123,7 +114,7 @@ static constexpr U16 BE_SWAP16(U16 value)
 	return value;
 }
 
-static constexpr U32 BE_SWAP32(U32 value)
+static constexpr uint32_t BE_SWAP32(uint32_t value)
 {
 	if constexpr (std::endian::native == std::endian::big) {
 		return ((value >> 24) & 0xFF) | ((value >> 8) & 0xFF00) | ((value << 8) & 0xFF0000) | ((value << 24) & 0xFF000000);

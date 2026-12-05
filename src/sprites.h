@@ -50,19 +50,19 @@ static const int DEPTH_MASK  = 2;
 
 /** Information about a single sprite. */
 struct SpriteInfo {
-	U8 info;  ///< Info byte; bit 1: size is compressed size, bit 3: tile transparancy, value 0xFF: special sprite.
-	U8 depth; ///< The "depth" of the image.
-	U8 zoom;  ///< The zoom level.
-	U16 ydim; ///< Number of lines in the sprite.
-	U16 xdim; ///< Number of columns in the sprite.
-	S16 xrel; ///< Horizontal offset
-	S16 yrel; ///< Vertical offset
+	uint8_t info;  ///< Info byte; bit 1: size is compressed size, bit 3: tile transparancy, value 0xFF: special sprite.
+	uint8_t depth; ///< The "depth" of the image.
+	uint8_t zoom;  ///< The zoom level.
+	uint16_t ydim; ///< Number of lines in the sprite.
+	uint16_t xdim; ///< Number of columns in the sprite.
+	int16_t xrel; ///< Horizontal offset
+	int16_t yrel; ///< Vertical offset
 
 	std::string name;
 	int xpos,ypos,imgsize;
 	bool forcereopen;
 
-	void writetobuffer(U8 *buffer, int grfcontversion);
+	void writetobuffer(uint8_t *buffer, int grfcontversion);
 	void readfromfile(const char *action, int grfcontversion, FILE *grf, int spriteno);
 	static int Size(int grfcontversion) { return grfcontversion == 2 ? 10 : 8; }
 };
@@ -71,7 +71,7 @@ class spriteinfowriter {
 	public:
 	virtual ~spriteinfowriter() {}
 	virtual void addsprite(bool /* first */, const char * /* filename */, int /* y */, int /*x*/, SpriteInfo /*info*/) { };
-	virtual void adddata(uint /*size*/, U8 * /*data*/) { };
+	virtual void adddata(uint /*size*/, uint8_t * /*data*/) { };
 };
 
 class spritestorage {
@@ -94,15 +94,15 @@ extern int maxx, maxy, maxs;
 int decodesprite(FILE *grf, spritestorage *imgpal, spritestorage *imgrgba, spriteinfowriter *writer, int spriteno, int grfcontversion);
 
 long getlasttilesize();
-long encodetile(U8 **compressed_data, long *uncompressed_size, const CommonPixel *image, long imgsize, int sx, int sy, SpriteInfo inf, int docompress, int spriteno, bool has_mask, bool rgba, int grfcontversion);
-long encoderegular(U8 **compressed_data, const U8 *image, long imgsize, SpriteInfo inf, int docompress, int spriteno, int grfcontversion);
-void writesprite(FILE *grf, const U8 *compressed_data, int compressed_size, int uncompressed_size, SpriteInfo inf, int spriteno, int grfcontversion);
+long encodetile(uint8_t **compressed_data, long *uncompressed_size, const CommonPixel *image, long imgsize, int sx, int sy, SpriteInfo inf, int docompress, int spriteno, bool has_mask, bool rgba, int grfcontversion);
+long encoderegular(uint8_t **compressed_data, const uint8_t *image, long imgsize, SpriteInfo inf, int docompress, int spriteno, int grfcontversion);
+void writesprite(FILE *grf, const uint8_t *compressed_data, int compressed_size, int uncompressed_size, SpriteInfo inf, int spriteno, int grfcontversion);
 void writespritesize(const char *action, unsigned int spritesize, int grfcontversion, FILE *grf);
 void writeword(const char *action, unsigned int value, FILE *grf);
 void writedword(const char *action, unsigned int value, FILE *grf);
 
 unsigned int readspritesize(const char *action, int grfcontversion, FILE *grf);
-U16 readword(const char *action, FILE *grf);
-U32 readdword(const char *action, FILE *grf);
+uint16_t readword(const char *action, FILE *grf);
+uint32_t readdword(const char *action, FILE *grf);
 
 #endif /* _SPRITES_H */

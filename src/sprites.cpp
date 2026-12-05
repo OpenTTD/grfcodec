@@ -24,7 +24,7 @@
 
 int maxx = 0, maxy = 0, maxs = 0;
 
-static int decodetile(U8 *buffer, int sx, int sy, CommonPixel *imgbuffer, long tilesize, bool has_mask, bool rgba, int grfcontversion)
+static int decodetile(uint8_t *buffer, int sx, int sy, CommonPixel *imgbuffer, long tilesize, bool has_mask, bool rgba, int grfcontversion)
 {
 	bool long_format = tilesize > 65535;
 	bool long_chunk  = grfcontversion == 2 && sx > 256;
@@ -35,10 +35,10 @@ static int decodetile(U8 *buffer, int sx, int sy, CommonPixel *imgbuffer, long t
 	for (int y=0; y<sy; y++) {
 		long offset;
 		if (long_format) {
-			offset = y * sizeof(U32);
+			offset = y * sizeof(uint32_t);
 			offset = buffer[offset + 3] << 24 | buffer[offset + 2] << 16 | buffer[offset + 1] << 8 | buffer[offset + 0];
 		} else {
-			offset = y * sizeof(U16);
+			offset = y * sizeof(uint16_t);
 			offset = buffer[offset + 1] << 8 | buffer[offset + 0];
 		}
 
@@ -65,7 +65,7 @@ static int decodetile(U8 *buffer, int sx, int sy, CommonPixel *imgbuffer, long t
 			}
 
 			// then copy the number of actual bytes
-			const U8 *obuffer = buffer + offset;
+			const uint8_t *obuffer = buffer + offset;
 			if (grfcontversion == 2 && offset + len > tilesize) return -1;
 			for (x=0; x<len; x++) {
 				obuffer = imgbuffer->Decode(obuffer, has_mask, rgba);
@@ -87,7 +87,7 @@ static int decodetile(U8 *buffer, int sx, int sy, CommonPixel *imgbuffer, long t
 	return 1;
 }
 
-static int decoderegular(const U8 *buffer, int sx, int sy, CommonPixel *imgbuffer, bool has_mask, bool rgba, int grfcontversion)
+static int decoderegular(const uint8_t *buffer, int sx, int sy, CommonPixel *imgbuffer, bool has_mask, bool rgba, int grfcontversion)
 {
 	buffer += SpriteInfo::Size(grfcontversion);
 	for (int y=0; y<sy; y++) {
@@ -100,7 +100,7 @@ static int decoderegular(const U8 *buffer, int sx, int sy, CommonPixel *imgbuffe
 	return 1;
 }
 
-static long uncompress(unsigned long size, U8* in, unsigned long *insize, U8* out, unsigned long outsize, int spriteno, int grfcontversion)
+static long uncompress(unsigned long size, uint8_t* in, unsigned long *insize, uint8_t* out, unsigned long outsize, int spriteno, int grfcontversion)
 {
 	unsigned long inused, datasize, compsize, *testsize;
 
@@ -117,14 +117,14 @@ static long uncompress(unsigned long size, U8* in, unsigned long *insize, U8* ou
 	inused = infobytes;
 
 	while (*testsize < size) {
-		S8 code = * ( (S8*) in++);
+		int8_t code = * ( (int8_t*) in++);
 		if (++inused > *insize)
 			break;
 
 		compsize++;
 
 		if (code < 0) {
-			U8 ofs = *(in++);
+			uint8_t ofs = *(in++);
 			inused++;
 
 			compsize++;
@@ -140,8 +140,8 @@ static long uncompress(unsigned long size, U8* in, unsigned long *insize, U8* ou
 			if (datasize + count > outsize)
 				return -2*(datasize + count);
 
-			U8* copy_src = out + datasize - offset;
-			U8* copy_dest = out + datasize;
+			uint8_t* copy_src = out + datasize - offset;
+			uint8_t* copy_dest = out + datasize;
 			for(unsigned long i = 0; i < count; i++) {
 				*copy_dest = *copy_src; copy_dest++; copy_src++;
 			}
@@ -173,12 +173,12 @@ static long uncompress(unsigned long size, U8* in, unsigned long *insize, U8* ou
 	return datasize;
 }
 
-void SpriteInfo::writetobuffer(U8 *buffer, int grfcontversion)
+void SpriteInfo::writetobuffer(uint8_t *buffer, int grfcontversion)
 {
 	int i = 0;
 	if (grfcontversion == 2) {
 		/* Copy bits 3, 4, 6 of the nfo and make it, for now, an 8bpp normal GRF. */
-		U8 img=0;
+		uint8_t img=0;
 		switch(this->depth){
 			case DEPTH_8BPP:  img=0x04; break;
 			case DEPTH_32BPP: img=0x03; break;
@@ -203,7 +203,7 @@ void SpriteInfo::writetobuffer(U8 *buffer, int grfcontversion)
 void SpriteInfo::readfromfile(const char *action, int grfcontversion, FILE *grf, int spriteno)
 {
 	if (grfcontversion == 2) {
-		U8 data = fgetc(grf);
+		uint8_t data = fgetc(grf);
 		/* According to the documentation bit 0 must always be set, and bits 3, 4, 6 are the same as in the nfo. */
 		this->info = (1 << 0) | (data & (1 << 3 | 1 << 4 | 1 << 6));
 		switch(data&0x7){
@@ -247,7 +247,7 @@ int decodesprite(FILE *grf, spritestorage *imgpal, spritestorage *imgrgba, sprit
 	static const char *action = "decoding sprite";
 	unsigned long size, datasize, inbufsize, outbufsize, startpos, returnpos = 0;
 	SpriteInfo info;
-	U8 *inbuffer, *outbuffer;
+	uint8_t *inbuffer, *outbuffer;
 	CommonPixel *imgbuffer;
 	int sx, sy;
 
@@ -260,9 +260,9 @@ int decodesprite(FILE *grf, spritestorage *imgpal, spritestorage *imgrgba, sprit
 	if (size == 0) return 0;
 
 	startpos = ftell(grf);
-	U8 inf;
+	uint8_t inf;
 	cfread(action, &inf, 1, 1, grf);
-	U32 id = 0;
+	uint32_t id = 0;
 
 	if (grfcontversion == 2 && inf == 0xfd) {
 		// Jump to the data offset
@@ -276,7 +276,7 @@ int decodesprite(FILE *grf, spritestorage *imgpal, spritestorage *imgrgba, sprit
 	long result;
 	for (int i = 0;; i++) {
 		if (returnpos != 0) {
-			U32 dataid = readdword(action, grf);
+			uint32_t dataid = readdword(action, grf);
 			if (id != dataid) {
 				if (i > 0) break;
 				printf("\nUnexpected id for sprite %d; expected %d got %d\n", spriteno, (int)id, (int)dataid);
@@ -296,7 +296,7 @@ int decodesprite(FILE *grf, spritestorage *imgpal, spritestorage *imgrgba, sprit
 			if (returnpos != 0) size--;
 
 			imgpal->setsize(1, 0);
-			outbuffer = (U8*) malloc(size);
+			outbuffer = (uint8_t*) malloc(size);
 			//outbuffer[0] = 0xff;
 			cfread(action, outbuffer, 1, size, grf);
 			writer->adddata(size, outbuffer/*+1*/);
@@ -335,8 +335,8 @@ int decodesprite(FILE *grf, spritestorage *imgpal, spritestorage *imgrgba, sprit
 			outbufsize += 0L + info.ydim * 4;
 		}
 
-		inbuffer = (U8*) malloc(inbufsize);
-		outbuffer = (U8*) malloc(outbufsize);
+		inbuffer = (uint8_t*) malloc(inbufsize);
+		outbuffer = (uint8_t*) malloc(outbufsize);
 		imgbuffer = (CommonPixel*) calloc(sx * sy, sizeof(CommonPixel));
 		if (!inbuffer || !outbuffer || !imgbuffer) {
 			printf("\nError allocating sprite buffer, want %ld for sprite %d\n", inbufsize + outbufsize + sx * sy, spriteno);
@@ -360,7 +360,7 @@ int decodesprite(FILE *grf, spritestorage *imgpal, spritestorage *imgrgba, sprit
 			result = uncompress(size, inbuffer, &inbufsize, outbuffer, outbufsize, spriteno, grfcontversion);
 			if (result < 0) {
 				outbufsize = -result;
-				outbuffer = (U8*) realloc(outbuffer, outbufsize);
+				outbuffer = (uint8_t*) realloc(outbuffer, outbufsize);
 				if (!outbuffer) {
 					printf("\nError increasing sprite buffer size for sprite %d\n", spriteno);
 					exit(2);
@@ -382,7 +382,7 @@ int decodesprite(FILE *grf, spritestorage *imgpal, spritestorage *imgrgba, sprit
 				exit(2);
 			}
 		} else {
-			U8 bytes_per_pixel=(has_mask?1:0)+(rgba?4:0);
+			uint8_t bytes_per_pixel=(has_mask?1:0)+(rgba?4:0);
 			if (grfcontversion == 2 && datasize != (unsigned long)(sx * sy * bytes_per_pixel) + SpriteInfo::Size(grfcontversion)) {
 				printf("\nError: not enough data to perform regular decoding for sprite %d\n", spriteno);
 				exit(2);
@@ -432,7 +432,7 @@ int decodesprite(FILE *grf, spritestorage *imgpal, spritestorage *imgrgba, sprit
 	return result;
 }
 
-static long fakecompress(const U8 *in, long insize, U8 *out, long outsize, long *compsize, int grfcontversion)
+static long fakecompress(const uint8_t *in, long insize, uint8_t *out, long outsize, long *compsize, int grfcontversion)
 {
 	long needsize = insize + ((insize + 0x7f) / 0x7f);
 	if (outsize < needsize) {
@@ -462,7 +462,7 @@ static long fakecompress(const U8 *in, long insize, U8 *out, long outsize, long 
 
 #ifdef OLDSTRATEGY
 // different compression strategies for identifying repetition
-static multitype strategy1(const U8* data, unsigned int datasize, unsigned int datamax)
+static multitype strategy1(const uint8_t* data, unsigned int datasize, unsigned int datamax)
 {
 	int overlap;
 	multitype ret;
@@ -511,12 +511,12 @@ static multitype strategy1(const U8* data, unsigned int datasize, unsigned int d
 // datasize is how much has been processed so far, and can be used for
 //	the repetition finding
 // datamax is the entire size of the sprite data
-static multitype strategy2(const U8* data, unsigned int datasize, unsigned int datamax)
+static multitype strategy2(const uint8_t* data, unsigned int datasize, unsigned int datamax)
 {
 	unsigned int overlap = 0, newoverlap, remain, minoverlap, maxoverlap;
 	multitype ret;
 	int foundofs = -1;
-	const U8 *found;
+	const uint8_t *found;
 
 	// can only find up to 11 bits back
 	if (datasize >= (1 << 11)) {
@@ -574,10 +574,10 @@ static multitype strategy2(const U8* data, unsigned int datasize, unsigned int d
 	return ret;
 }
 
-static long realcompress(const U8 *in, long insize, U8 *out, long outsize, long *compsize, int grfcontversion)
+static long realcompress(const uint8_t *in, long insize, uint8_t *out, long outsize, long *compsize, int grfcontversion)
 {
 	long inpos = 0, outpos = 0;
-	U8 *lastcodepos = out;
+	uint8_t *lastcodepos = out;
 	multitype chunk;
 	memset(chunk.u8, 0, 4);
 
@@ -658,7 +658,7 @@ long getlasttilesize()
 	return lasttilesize;
 }
 
-long encodetile(U8 **compressed_data, long *uncompressed_size, const CommonPixel *image, long imgsize, int sx, int sy, SpriteInfo inf, int docompress, int spriteno, bool has_mask, bool rgba, int grfcontversion)
+long encodetile(uint8_t **compressed_data, long *uncompressed_size, const CommonPixel *image, long imgsize, int sx, int sy, SpriteInfo inf, int docompress, int spriteno, bool has_mask, bool rgba, int grfcontversion)
 {
 	long tilesize = imgsize + 16L * sy;
 	bool long_format = false;
@@ -667,7 +667,7 @@ long encodetile(U8 **compressed_data, long *uncompressed_size, const CommonPixel
 	const int trans_len = long_chunk ? 0xFFFF : 0xFF;
 
 	while (1) {	// repeat in case we didn't allocate enough memory
-		U8 *tile = (U8*) malloc(tilesize);
+		uint8_t *tile = (uint8_t*) malloc(tilesize);
 		if (!tile) {
 			printf("\nError: can't allocate %ld bytes for tile memory of sprite %d\n",
 				tilesize, spriteno);
@@ -683,13 +683,13 @@ long encodetile(U8 **compressed_data, long *uncompressed_size, const CommonPixel
 			int x1 = 0, x2 = 0;
 
 			if (long_format) {
-				size_t offset = y * sizeof(U32);
+				size_t offset = y * sizeof(uint32_t);
 				tile[offset++] = tileofs & 0xFF;
 				tile[offset++] = (tileofs >> 8) & 0xFF;
 				tile[offset++] = (tileofs >> 16) & 0xFF;
 				tile[offset++] = tileofs >> 24;
 			} else {
-				size_t offset = y * sizeof(U16);
+				size_t offset = y * sizeof(uint16_t);
 				tile[offset++] = tileofs & 0xFF;
 				tile[offset++] = tileofs >> 8;
 			}
@@ -737,7 +737,7 @@ long encodetile(U8 **compressed_data, long *uncompressed_size, const CommonPixel
 						tile[tileofs++] = len;
 						tile[tileofs++] = x1;
 					}
-					U8 *buffer = tile + tileofs;
+					uint8_t *buffer = tile + tileofs;
 					for (int i = 0; i < len; i++) {
 						buffer = image[y*sx+x1+i].Encode(buffer, has_mask, rgba);
 					}
@@ -789,14 +789,14 @@ long encodetile(U8 **compressed_data, long *uncompressed_size, const CommonPixel
 	}
 }
 
-long encoderegular(U8 **compressed_data, const U8 *image, long imgsize, SpriteInfo inf, int docompress, int spriteno, int grfcontversion)
+long encoderegular(uint8_t **compressed_data, const uint8_t *image, long imgsize, SpriteInfo inf, int docompress, int spriteno, int grfcontversion)
 {
 	const int infobytes = SpriteInfo::Size(grfcontversion);
 	long compsize = imgsize + 24 + infobytes, uncompsize = compsize + infobytes;
 	unsigned int size;
 
-	U8 *compr = (U8*) malloc(compsize);
-	U8 *uncomp = (U8*) malloc(uncompsize);
+	uint8_t *compr = (uint8_t*) malloc(compsize);
+	uint8_t *uncomp = (uint8_t*) malloc(uncompsize);
 	if (!compr || !uncomp) {
 		printf("\nError: can't allocate %ld bytes for compressed buffer while encoding sprite %d\n",
 			compsize + uncompsize, spriteno);
@@ -825,7 +825,7 @@ long encoderegular(U8 **compressed_data, const U8 *image, long imgsize, SpriteIn
 				result = uncompress(size, compr, &insize, uncomp, uncompsize, spriteno, grfcontversion);
 				if (result < 0) {
 					uncompsize = -result;
-					uncomp = (U8*) realloc(uncomp, uncompsize);
+					uncomp = (uint8_t*) realloc(uncomp, uncompsize);
 					if (!uncomp) {
 						printf("\nError increasing sprite buffer size for sprite %d\n", spriteno);
 						exit(2);
@@ -855,7 +855,7 @@ long encoderegular(U8 **compressed_data, const U8 *image, long imgsize, SpriteIn
 				break;
 		} else if (result < 0) {	// buffer was too small
 			compsize = -result;
-			compr = (U8*) realloc(compr, compsize);
+			compr = (uint8_t*) realloc(compr, compsize);
 			if (!compr) {
 				printf("\nError: can't allocate %ld bytes for compressed buffer of sprite %d\n",
 					compsize, spriteno);
@@ -873,7 +873,7 @@ long encoderegular(U8 **compressed_data, const U8 *image, long imgsize, SpriteIn
 	return realcompsize;
 }
 
-void writesprite(FILE *grf, const U8 *compressed_data, int compressed_size, int uncompressed_size, SpriteInfo inf, int spriteno, int grfcontversion)
+void writesprite(FILE *grf, const uint8_t *compressed_data, int compressed_size, int uncompressed_size, SpriteInfo inf, int spriteno, int grfcontversion)
 {
 	const int infobytes = SpriteInfo::Size(grfcontversion);
 	static const char *action = "writing real sprite";
@@ -905,13 +905,13 @@ void writespritesize(const char *action, unsigned int spritesize, int grfcontver
 
 void writeword(const char *action, unsigned int value, FILE *grf)
 {
-	U16 le_value = BE_SWAP16(value);
+	uint16_t le_value = BE_SWAP16(value);
 	cfwrite(action, &le_value, 1, 2, grf);
 }
 
 void writedword(const char *action, unsigned int value, FILE *grf)
 {
-	U32 le_value = BE_SWAP32(value);
+	uint32_t le_value = BE_SWAP32(value);
 	cfwrite(action, &le_value, 1, 4, grf);
 }
 
@@ -920,16 +920,16 @@ unsigned int readspritesize(const char *action, int grfcontversion, FILE *grf)
 	return grfcontversion == 2 ? readdword(action, grf) : readword(action, grf);
 }
 
-U16 readword(const char *action, FILE *grf)
+uint16_t readword(const char *action, FILE *grf)
 {
-	U16 le_value;
+	uint16_t le_value;
 	cfread(action, &le_value, 1, 2, grf);
 	return BE_SWAP16(le_value);
 }
 
-U32 readdword(const char *action, FILE *grf)
+uint32_t readdword(const char *action, FILE *grf)
 {
-	U32 le_value;
+	uint32_t le_value;
 	cfread(action, &le_value, 1, 4, grf);
 	return BE_SWAP32(le_value);
 }

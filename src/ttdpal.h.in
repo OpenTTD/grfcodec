@@ -3,12 +3,12 @@
 
 #define NUM_PALS ${PALNUM}
 
-extern U8 defaultpalettes[NUM_PALS][256*3];
+extern uint8_t defaultpalettes[NUM_PALS][256*3];
 
 ${DEFINES}
 #ifdef DEFINE_PALS
 
-  U8 defaultpalettes[NUM_PALS][256*3] = {
+  uint8_t defaultpalettes[NUM_PALS][256*3] = {
 ${PALETTES}
   };
 

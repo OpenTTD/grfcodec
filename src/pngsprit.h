@@ -25,7 +25,7 @@ class pngwrite: public pcxwrite {
 	private:
 	png_struct *png;
 	png_info *info;
-	std::vector<U8> cache;
+	std::vector<uint8_t> cache;
 };
 
 class pngread: public pcxread {
@@ -46,8 +46,8 @@ class pngread: public pcxread {
 	png_info *info;
 	bool paletted;
 
-	U8 *line_buffer;
-	U8 **whole_image;
+	uint8_t *line_buffer;
+	uint8_t **whole_image;
 	uint read_row;
 };
 

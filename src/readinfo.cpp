@@ -172,13 +172,13 @@ void Real::AddSprite(size_t sprite,int infover,const std::string&data){
 			if(intinf[i]>0xFF)
 				throw Sprite::unparseable("\"Byte\" "+itoa(i)+" isn't.",sprite);
 		}
-		inf.info = U8(intinf[0]);
+		inf.info = uint8_t(intinf[0]);
 		inf.depth = DEPTH_8BPP;
 		inf.zoom = 0;
-		inf.ydim = U8(intinf[1]);
-		inf.xdim = U16(intinf[2] | intinf[3] >> 8);
-		inf.xrel = S16(intinf[4] | intinf[5] >> 8);
-		inf.yrel = S16(intinf[6] | intinf[7] >> 8);
+		inf.ydim = uint8_t(intinf[1]);
+		inf.xdim = uint16_t(intinf[2] | intinf[3] >> 8);
+		inf.xrel = int16_t(intinf[4] | intinf[5] >> 8);
+		inf.yrel = int16_t(intinf[6] | intinf[7] >> 8);
 	}else if(infover<32){
 		int sx,sy,rx,ry,comp;
 		if(sscanf(meta,"%d %d %2x %d %d %d %d",&inf.xpos,&inf.ypos,&comp,&sy,&sx,&rx,&ry)!=7){
@@ -194,11 +194,11 @@ void Real::AddSprite(size_t sprite,int infover,const std::string&data){
 		if(ry>32767)throw Sprite::unparseable("yrel is too large",sprite);
 		inf.zoom = 0;
 		inf.depth = DEPTH_8BPP;
-		inf.info = U8(comp);
-		inf.ydim = U8(sy);
-		inf.xdim = U16(sx);
-		inf.xrel = S16(rx);
-		inf.yrel = S16(ry);
+		inf.info = uint8_t(comp);
+		inf.ydim = uint8_t(sy);
+		inf.xdim = uint16_t(sx);
+		inf.xrel = int16_t(rx);
+		inf.yrel = int16_t(ry);
 	}else{
 		int sx,sy,rx,ry;
 		char depth[8],zoom[8],flags[3][8];
@@ -241,10 +241,10 @@ void Real::AddSprite(size_t sprite,int infover,const std::string&data){
 				else if (strcmp(flag,"nocrop")==0)inf.info|=64;
 				else throw Sprite::unparseable("invalid flag",sprite);
 			}
-			inf.ydim = U16(sy);
-			inf.xdim = U16(sx);
-			inf.xrel = S16(rx);
-			inf.yrel = S16(ry);
+			inf.ydim = uint16_t(sy);
+			inf.xdim = uint16_t(sx);
+			inf.xrel = int16_t(rx);
+			inf.yrel = int16_t(ry);
 		}
 	}
 	if (infover < 4)

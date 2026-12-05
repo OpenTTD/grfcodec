@@ -37,8 +37,8 @@
 		char*str;\
 		char action;\
 		uint pos;\
-		bool (*additional)(const U8*,uint);\
-		bool (*override)(const U8*,uint);\
+		bool (*additional)(const uint8_t*,uint);\
+		bool (*override)(const uint8_t*,uint);\
 	}escapes[]={
 
 #define ESCAPE(byte,str,action,off)\
@@ -54,9 +54,9 @@
 	{(char)0x##byte,(char*)("\\" str),(char)0x##action,0,NULL,__ESC_OVR__##ovr},
 
 #define CALLBACK_AD(name)\
-	bool __ESC_AD__##name(const U8*data,uint len)
+	bool __ESC_AD__##name(const uint8_t*data,uint len)
 #define CALLBACK_OVR(name)\
-	bool __ESC_OVR__##name(const U8*data,uint pos)
+	bool __ESC_OVR__##name(const uint8_t*data,uint pos)
 
 #endif /* GRFCODEC */
 
@@ -71,9 +71,9 @@
 // Use the same value for the argument to the CALLBACK_* macro and the last
 // argument to ESCAPE_*
 // The signature for CALLBACK_AD is:
-// bool func(const U8*data, uint len)
+// bool func(const uint8_t*data, uint len)
 // The signature for CALLBACK_OVR is:
-// bool func(const U8*data, uint pos)
+// bool func(const uint8_t*data, uint pos)
 // ***********************************************************************
 
 CALLBACK_AD(IsGRM){
