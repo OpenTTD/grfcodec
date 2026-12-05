@@ -502,8 +502,10 @@ int process_file(std::istream&in){
 						}
 					}
 					(*real_out)<<"\n";
-				for (uint i=0; i<extra_lines.size(); i++)
-					(*real_out)<<extra_lines[i]<<"\n";
+
+				for (const std::string &extra_line : extra_lines) {
+					*real_out << extra_line << "\n";
+				}
 			}
 			(*real_out)<<NFO_FORMAT(NFOversion);
 			if(isPatch)(*real_out)<<"    0 * 4\t "<<mysprintf("%8x\n",GetState(DIFF)?0:_spritenum);
