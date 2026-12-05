@@ -130,7 +130,7 @@ pngread::~pngread()
 
 void pngread::setline(CommonPixel *band)
 {
-	U8 *row;
+	uint8_t *row;
 	if (whole_image != NULL) {
 		// Already read the whole image
 		row = whole_image[read_row++];
@@ -180,7 +180,7 @@ void pngread::filestart(bool paletted)
 	fseek(curfile, 0, SEEK_SET);
 
 	// Do a quick header check
-	U8 header[8];
+	uint8_t header[8];
 
 	cfread("reading png header", header, 1, 8, curfile);
 	if (png_sig_cmp((png_byte *)header, 0, 8)) {
@@ -207,7 +207,7 @@ void pngread::filestart(bool paletted)
 
 		// Gather the png's palette information
 		int entries;
-		U8 *palette; // Compatible format RGB
+		uint8_t *palette; // Compatible format RGB
 
 		png_get_PLTE(png, info, (png_color**)&palette, &entries);
 		if (entries != 256) {
@@ -244,13 +244,13 @@ void pngread::filestart(bool paletted)
 
 	if (png_get_interlace_type(png, info) == PNG_INTERLACE_NONE) {
 		/* Read image row by row */
-		line_buffer = new U8[sx * (paletted?1:4)];
+		line_buffer = new uint8_t[sx * (paletted?1:4)];
 	} else {
 		/* Interlaced images can only be read as a whole */
 		read_row = 0;
-		whole_image = new U8*[sy];
+		whole_image = new uint8_t*[sy];
 		for (int i = 0; i < sy; ++i) {
-			whole_image[i] = new U8[sx * (paletted?1:4)];
+			whole_image[i] = new uint8_t[sx * (paletted?1:4)];
 		}
 		png_read_image(png, whole_image);
 	}

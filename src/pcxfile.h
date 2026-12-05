@@ -27,20 +27,20 @@
 
 /** Definition of a common pixel in GRFCodec's realm. */
 struct CommonPixel {
-	U8 r;  ///< Red-channel
-	U8 g;  ///< Green-channel
-	U8 b;  ///< Blue-channel
-	U8 a;  ///< Alpha-channel
-	U8 m;  ///< Remap-channel
+	uint8_t r; ///< Red-channel
+	uint8_t g; ///< Green-channel
+	uint8_t b; ///< Blue-channel
+	uint8_t a; ///< Alpha-channel
+	uint8_t m; ///< Remap-channel
 
-	explicit CommonPixel(U8 r = 0, U8 g = 0, U8 b = 0, U8 a = 0, U8 m = 0) : r(r), g(g), b(b), a(a), m(m) {}
+	explicit CommonPixel(uint8_t r = 0, uint8_t g = 0, uint8_t b = 0, uint8_t a = 0, uint8_t m = 0) : r(r), g(g), b(b), a(a), m(m) {}
 
 	bool IsTransparent(bool rgba) const
 	{
 		return rgba ? this->a == 0 : this->m == 0;
 	}
 
-	U8 *Encode(U8 *buffer, bool has_mask, bool rgba) const
+	uint8_t *Encode(uint8_t *buffer, bool has_mask, bool rgba) const
 	{
 		if (rgba) {
 			*buffer++ = this->r;
@@ -52,7 +52,7 @@ struct CommonPixel {
 		return buffer;
 	}
 
-	const U8 *Decode(const U8 *buffer, bool has_mask, bool rgba)
+	const uint8_t *Decode(const uint8_t *buffer, bool has_mask, bool rgba)
 	{
 		if (rgba) {
 			this->r = *buffer++;
@@ -75,19 +75,19 @@ struct CommonPixel {
 };
 
 struct pcxheader {
-	U8 manuf;	// 10
-	U8 version;	// 5
-	U8 encoding;	// 1
-	U8 bpp;		// 1, 2, 4 or 8 (per plane)
-	U16 window[4];	// x1,y1,x2,x2
-	U16 dpi[2];	// x,y
-	U8 cmap[48];	// colormap
-	U8 reserved;	// 0
-	U8 nplanes;
-	S16 bpl;	// bytes per line (per plane)
-	S16 palinfo;	// 1=colour
-	S16 screen[2];	// x,y
-	U8 filler[54];
+	uint8_t manuf; // 10
+	uint8_t version; // 5
+	uint8_t encoding; // 1
+	uint8_t bpp; // 1, 2, 4 or 8 (per plane)
+	uint16_t window[4]; // x1,y1,x2,x2
+	uint16_t dpi[2]; // x,y
+	uint8_t cmap[48]; // colormap
+	uint8_t reserved; // 0
+	uint8_t nplanes;
+	int16_t bpl; // bytes per line (per plane)
+	int16_t palinfo; // 1=colour
+	int16_t screen[2]; // x,y
+	uint8_t filler[54];
 };
 
 class pcxfile {
@@ -125,7 +125,7 @@ public:
 	void installwritemap(int *map);
 
 	void putpixel(int x, int y, CommonPixel colour);
-	//U8 getpixel(int x, int y);
+	//uint8_t getpixel(int x, int y);
 	int  subimagex()
 		{ return subx + dx; }
 	int  subimagey()
@@ -192,8 +192,8 @@ public:
 
 	multifile *mfile;
 
-	U8 last;
-	U8 run;
+	uint8_t last;
+	uint8_t run;
 };
 
 

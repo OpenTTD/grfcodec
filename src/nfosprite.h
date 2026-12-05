@@ -60,7 +60,7 @@ class Pseudo:public Sprite{
 public:
 	Pseudo(size_t,int,int,const std::string&,int);
 
-	U8 operator[](int offs)const{return packed[offs];}
+	uint8_t operator[](int offs)const{return packed[offs];}
 	uint size()const;
 
 	Sprite::SpriteType GetType()const{return ST_PSEUDO;}
