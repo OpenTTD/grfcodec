@@ -26,7 +26,7 @@ void *mmap (void * /*ptr*/, size_t size, long /*prot*/, long /*type*/, long hand
 	if (fread(mem, size, 1, in) != 1) {
 		fclose(in);
 		free(mem);
-		return NULL;
+		return nullptr;
 	}
 	fclose(in);
 	return mem;
@@ -74,20 +74,20 @@ static const char header[] = {
 
 const char *Strip(const char *origin, const char *dest, uint32_t allowed)
 {
-	const char *ret = NULL;
+	const char *ret = nullptr;
 	uint32_t len;
 	uint8_t *end;
 	FILE *fout;
 	FILE *fin;
-	
+
 	fin = fopen(origin, "rb");
-	if (fin == NULL) {
+	if (fin == nullptr) {
 		ret = "Unable to open origin file";
 		goto fail_ret;
 	}
 
 	fout = fopen(dest, "wb");
-	if (fout == NULL) {
+	if (fout == nullptr) {
 		ret = "Unable to open destination file";
 		goto fail_close_fin;
 	}
@@ -98,7 +98,7 @@ const char *Strip(const char *origin, const char *dest, uint32_t allowed)
 	fseek(fin, 0, SEEK_SET);
 
 	/* Map the file into memory */
-	_file_buffer = (uint8_t*)mmap(NULL, _file_length, PROT_READ, MAP_PRIVATE, fileno(fin), 0);
+	_file_buffer = (uint8_t*)mmap(nullptr, _file_length, PROT_READ, MAP_PRIVATE, fileno(fin), 0);
 	end = _file_buffer + _file_length;
 
 	if (_file_length <= sizeof(header) || memcmp(_file_buffer, header, sizeof(header)) != 0) {
@@ -147,7 +147,7 @@ const char *Strip(const char *origin, const char *dest, uint32_t allowed)
 
 		/* Skip sprite. */
 		SkipBytes(size - 2);
-		if (_buffer >= end) { 
+		if (_buffer >= end) {
 			ret = "Invalid GRF";
 			goto fail;
 		}
@@ -232,7 +232,7 @@ int main(int argc, char **argv)
 	}
 
 	const char *err = Strip(argv[1], argv[2], allowed);
-	if (err == NULL) {
+	if (err == nullptr) {
 		printf("Stripped %s into %s successfully\n", argv[1], argv[2]);
 		return 0;
 	}

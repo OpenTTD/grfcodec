@@ -113,30 +113,30 @@ int __cdecl main(const int argc,char**argv){
 	int result,longind,opt=0,replace=1;
 	static const option optlist[]={
 		/* Command-line only options */
-		{"auto-correct",no_argument,NULL,'a'},
-		{"comments",required_argument,NULL,'c'},
-		{"data",optional_argument,NULL,'D'},
+		{"auto-correct",no_argument,nullptr,'a'},
+		{"comments",required_argument,nullptr,'c'},
+		{"data",optional_argument,nullptr,'D'},
 		{"force",no_argument,&_force,1},
-		{"help",no_argument,NULL,'h'},
+		{"help",no_argument,nullptr,'h'},
 		{"keep-old",no_argument,&replace,0},
-		{"lock",no_argument,NULL,256},
+		{"lock",no_argument,nullptr,256},
 		{"no-replace",no_argument,&replace,0},
-		{"silent",no_argument,NULL,'s'},
-		{"version",no_argument,NULL,'v'},
-		{"write-data",no_argument,NULL,257},
+		{"silent",no_argument,nullptr,'s'},
+		{"version",no_argument,nullptr,'v'},
+		{"write-data",no_argument,nullptr,257},
 
 		/* Switches also available via @@ in the .nfo */
-		{"beautify",required_argument,NULL,'b'},
-		{"diff",no_argument,NULL,'d'},
-		{"extentions",required_argument,NULL,'e'}, // used to enable non-official nfo features. currently none.
-		{"let",required_argument,NULL,'L'},
-		{"lint",optional_argument,NULL,'l'},
-		{"preserve-messages",no_argument,NULL,'P'},
-		{"real-sprites",required_argument,NULL,'r'},
-		{"use-old-nums",required_argument,NULL,'o'},
-		{"warning-disable",required_argument,NULL,'w'},
-		{"warning-enable",required_argument,NULL,'W'},
-		{NULL,0,0,0}
+		{"beautify",required_argument,nullptr,'b'},
+		{"diff",no_argument,nullptr,'d'},
+		{"extentions",required_argument,nullptr,'e'}, // used to enable non-official nfo features. currently none.
+		{"let",required_argument,nullptr,'L'},
+		{"lint",optional_argument,nullptr,'l'},
+		{"preserve-messages",no_argument,nullptr,'P'},
+		{"real-sprites",required_argument,nullptr,'r'},
+		{"use-old-nums",required_argument,nullptr,'o'},
+		{"warning-disable",required_argument,nullptr,'w'},
+		{"warning-enable",required_argument,nullptr,'W'},
+		{nullptr,0,0,0}
 	};
 	_interactive = (isatty(fileno(stdout)) != 0);
 	bool seen_startup_message = false;
@@ -255,13 +255,13 @@ int __cdecl main(const int argc,char**argv){
 #endif
 				{
 					IssueMessage(0,DELETE_FAILED,infilename.c_str(),errno);
-					perror(NULL);
+					perror(nullptr);
 					SetCode(EFILE);
 				}
 			}
 			if(rename(outfilename.c_str(),infilename.c_str())){
 				IssueMessage(0,REPLACE_FAILED,infilename.c_str(),outfilename.c_str(),errno);
-				perror(NULL);
+				perror(nullptr);
 				SetCode(EFILE);
 			}
 		}
@@ -345,7 +345,7 @@ int process_file(std::istream&in){
 						while (esc>>str)
 							if (str == "=") byte--;
 							else if (str[0] == '@')
-								byte = strtol(str.c_str()+1,NULL,16);
+								byte = strtol(str.c_str()+1,nullptr,16);
 							else {
 								InsertEscape(str, byte++);
 							}
@@ -566,7 +566,7 @@ static bool extract_int(std::string&input,int&token,std::string&processed,bool&a
 	const char *start = input.c_str();
 	const char *pos = start;
 	while (isspace(*pos)) pos++;
-	const char *end = NULL;
+	const char *end = nullptr;
 	token = strtol(pos, const_cast<char**>(&end), 10);
 	if (pos == end) {
 		if(RPNOFF()||*pos!='(') return true;
@@ -599,7 +599,7 @@ static bool extract_hex(std::string&input,int&token,std::string&processed,bool&)
 	const char *start = input.c_str();
 	const char *pos = start;
 	while (isspace(*pos)) pos++;
-	const char *end = NULL;
+	const char *end = nullptr;
 	token = strtol(pos, const_cast<char**>(&end), 16);
 	if (pos == end) return true;
 	size_t count = end - start;

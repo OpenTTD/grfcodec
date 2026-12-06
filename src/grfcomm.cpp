@@ -37,13 +37,13 @@ static int getspritefilename(char *filename, const char *basefilename, char *sub
 	char bdrive[MAXDRIVE], bdirectory[MAXDIR], bname[MAXFILE], bext[MAXEXT];
 	char sdrive[MAXDRIVE], sdirectory[MAXDIR];
 
-	fnsplit(subdirectory, sdrive, sdirectory, NULL, NULL);
+	fnsplit(subdirectory, sdrive, sdirectory, nullptr, nullptr);
 	fnsplit(basefilename, bdrive, bdirectory, bname, bext);
 
 	if (strlen(sdrive)) {		// drive given, go relative
 		char sfullpath[MAXPATH];
 		safestrncpy(sfullpath, subdirectory, MAXPATH);
-		fnsplit(sfullpath, sdrive, sdirectory, NULL, NULL);
+		fnsplit(sfullpath, sdrive, sdirectory, nullptr, nullptr);
 
 		safestrncpy(bdrive, sdrive, MAXDRIVE);
 	}
@@ -96,7 +96,7 @@ static int getspritefilename(char *filename, const char *basefilename, char *sub
 	safestrncpy(bext, ext, MAXEXT);
 
 	fnmerge(filename, bdrive, bdirectory, bname, bext);
-	fnmerge(subdirectory, bdrive, bdirectory, NULL, NULL);
+	fnmerge(subdirectory, bdrive, bdirectory, nullptr, nullptr);
 
 	return 0;
 }
@@ -105,7 +105,7 @@ char *spritefilename(const char *basefilename, const char *reldirectory, const c
 {
 	static char filename[MAXFILE];
 	char directory[MAXDIR];
-	FILE *sprite = NULL;
+	FILE *sprite = nullptr;
 
 	safestrncpy(directory, reldirectory, MAXDIR);
 	getspritefilename(filename, basefilename, directory, ext, spriteno);
@@ -208,7 +208,7 @@ char *getbakfilename(const char *filename)
 
 char *safestrncpy(char *dest, const char *src, size_t n)
 {
-	if (dest == NULL) return dest;
+	if (dest == nullptr) return dest;
 
 	strncpy(dest, src, n);
 	if (n > 0) dest[n - 1] = 0;

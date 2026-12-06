@@ -46,7 +46,7 @@
 //#define MSG_ARRAYS_INCLUDE_TIMES 3
 //#include"msg_arrays.h"
 
-static const char*STACK[]={NULL,"byte","word","textID","dword","date"};
+static const char*STACK[]={nullptr,"byte","word","textID","dword","date"};
 
 static bool bAutoMessage;
 

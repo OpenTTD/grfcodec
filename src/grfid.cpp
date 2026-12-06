@@ -228,7 +228,7 @@ int main(int argc, char **argv)
 		md5_state_t md5;
 		md5_init(&md5);
 		err = GetMD5(argv[2], md5);
-		if (err == NULL) {
+		if (err == nullptr) {
 			md5_byte_t digest[16];
 			md5_finish(&md5, digest);
 			for (size_t i = 0; i < sizeof(digest); i++) {

@@ -10,7 +10,7 @@
 *                       *
 \***********************/
 
-pngwrite::pngwrite(multifile *mfile, bool paletted): pcxwrite(mfile), png(NULL), info(NULL)
+pngwrite::pngwrite(multifile *mfile, bool paletted): pcxwrite(mfile), png(nullptr), info(nullptr)
 {
 	this->paletted = paletted;
 	// Hopefully 8MiB should suffice
@@ -26,7 +26,7 @@ pngwrite::~pngwrite()
 void pngwrite::filestart(bool)
 {
 	// Create the libpng structs
-	png = png_create_write_struct(PNG_LIBPNG_VER_STRING, NULL, NULL, NULL);
+	png = png_create_write_struct(PNG_LIBPNG_VER_STRING, nullptr, nullptr, nullptr);
 	info = png_create_info_struct(png);
 	if (!png || !info) {
 		printf("%s: Agh! Unable to initialize libpng!\n", this->filename());
@@ -77,8 +77,8 @@ void pngwrite::filedone(int final)
 		// Cleanup incase we are writing multiple files
 		png_destroy_write_struct(&png, &info);
 		cache.clear();
-		png = NULL;
-		info = NULL;
+		png = nullptr;
+		info = nullptr;
 	}
 }
 
@@ -110,17 +110,17 @@ void pngwrite::encodebytes(const CommonPixel *buffer, int num)
 *                       *
 \***********************/
 
-pngread::pngread(singlefile *mfile): pcxread(mfile), png(NULL), info(NULL), line_buffer(NULL), whole_image(NULL)
+pngread::pngread(singlefile *mfile): pcxread(mfile), png(nullptr), info(nullptr), line_buffer(nullptr), whole_image(nullptr)
 {
 }
 
 pngread::~pngread()
 {
 	if (png)
-		png_destroy_read_struct(&png, &info, NULL);
+		png_destroy_read_struct(&png, &info, nullptr);
 
 	delete[] line_buffer;
-	if (whole_image != NULL) {
+	if (whole_image != nullptr) {
 		for (int i = 0; i < sy; ++i) {
 			delete[] whole_image[i];
 		}
@@ -131,12 +131,12 @@ pngread::~pngread()
 void pngread::setline(CommonPixel *band)
 {
 	uint8_t *row;
-	if (whole_image != NULL) {
+	if (whole_image != nullptr) {
 		// Already read the whole image
 		row = whole_image[read_row++];
 	} else {
 		// Read the next row of the png file
-		png_read_row(png, line_buffer, NULL);
+		png_read_row(png, line_buffer, nullptr);
 		row = line_buffer;
 	}
 
@@ -161,10 +161,10 @@ void pngread::filestart(bool paletted)
 	if (png) {
 		// Technically this should never be reached but as a safety net
 		png_read_end(png, info);
-		png_destroy_read_struct(&png, &info, NULL);
+		png_destroy_read_struct(&png, &info, nullptr);
 	}
 
-	png = png_create_read_struct(PNG_LIBPNG_VER_STRING, NULL, NULL, NULL);
+	png = png_create_read_struct(PNG_LIBPNG_VER_STRING, nullptr, nullptr, nullptr);
 	info = png_create_info_struct(png);
 	if (!png || !info) {
 		printf("%s: Agh! Unable to initialize libpng!\n", this->filename());

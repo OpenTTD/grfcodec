@@ -278,9 +278,9 @@ public:
 	virtual const char *getdirectory() { return directory; }
 private:
 	void init () {
-		thecurfile = NULL;
-		basename = thecurfilename = NULL;
-		directory = NULL;
+		thecurfile = nullptr;
+		basename = thecurfilename = nullptr;
+		directory = nullptr;
 		filenum = 0;
 		rgba=false;
 	}
@@ -336,7 +336,7 @@ static int encode(const char *file, const char *dir, int compress, int *colourma
 	FILE *grf;
 
 	doopen(file, "", ".new", "wb", &grfnew, &grf, 0);
-	doopen(file, dir, ".nfo", "rt", &infofile, NULL, 1);
+	doopen(file, dir, ".nfo", "rt", &infofile, nullptr, 1);
 
 	if (_interactive) printf("Encoding in temporary file %s\n", grfnew);
 
@@ -578,8 +578,8 @@ foundlast:
 					}
 
 					uint8_t bytes_per_pixel=(has_mask?1:0)+(rgba?4:0);
-					uint8_t *compressed_chunked = NULL;
-					uint8_t *compressed_regular = NULL;
+					uint8_t *compressed_chunked = nullptr;
+					uint8_t *compressed_regular = nullptr;
 					long compressed_size_chunked = 1 << 30;
 					long compressed_size_regular = 1 << 30;
 					long uncompressed_size_chunked = 0;
@@ -709,7 +709,7 @@ static int decode(const char *file, const char *dir, const uint8_t *palette, int
 		}
 	}
 
-	doopen(file, dir, ".nfo", "wt", NULL, &info, 0);
+	doopen(file, dir, ".nfo", "wt", nullptr, &info, 0);
 
 	fseek(grf, 0, SEEK_END);
 	fsize = ftell(grf);
@@ -752,7 +752,7 @@ static int decode(const char *file, const char *dir, const uint8_t *palette, int
 		case SSF_PCX:
 		default:
 			pcx   = new pcxwrite(imgname);
-			pcx32 = NULL;
+			pcx32 = nullptr;
 			break;
 	}
 
@@ -764,7 +764,7 @@ static int decode(const char *file, const char *dir, const uint8_t *palette, int
 	pcx->setpalette(palette);
 
 	pcx->setcolours(255, 0, 0);
-	if (pcx32 != NULL) pcx32->setcolours(255, 0, 0);
+	if (pcx32 != nullptr) pcx32->setcolours(255, 0, 0);
 
 	infowriter writer(info, useplaintext, pcx->getdirectory());
 
@@ -772,7 +772,7 @@ static int decode(const char *file, const char *dir, const uint8_t *palette, int
 		pcx->installwritemap(colourmap);
 
 	pcx->startimage(true, width, height, box, box);
-	if (pcx32 != NULL) pcx32->startimage(false, width, height, box, box);
+	if (pcx32 != nullptr) pcx32->startimage(false, width, height, box, box);
 
 	count = 0;
 
@@ -787,7 +787,7 @@ static int decode(const char *file, const char *dir, const uint8_t *palette, int
 		}
 
 		pcx->newsprite();
-		if (pcx32 != NULL) pcx32->newsprite();
+		if (pcx32 != nullptr) pcx32->newsprite();
 
 		result = decodesprite(grf, pcx, pcx32, &writer, count, grfcontversion);
 		writer.flush();
@@ -796,10 +796,10 @@ static int decode(const char *file, const char *dir, const uint8_t *palette, int
 	count--;
 
 	pcx->endimage();
-	if (pcx32 != NULL) pcx32->endimage();
+	if (pcx32 != nullptr) pcx32->endimage();
 	delete(pcx);	// closes output file
 	delete(pcx32);
-	if (pcx32 == NULL) delete imgname32;
+	if (pcx32 == nullptr) delete imgname32;
 
 	writer.flush();
 	writer.done(count);
@@ -845,7 +845,7 @@ static uint8_t *readpal(const char *filearg)
 		break;
 	case PSP:
 		char fmt[16];
-		if (fgets(fmt, sizeof(fmt), f) == NULL || strcmp(fmt, "JASC-PAL\r\n")) {
+		if (fgets(fmt, sizeof(fmt), f) == nullptr || strcmp(fmt, "JASC-PAL\r\n")) {
 psp_error:
 			fprintf(stderr, "Error: %s is not a PSP palette file.\n", filearg);
 			exit(1);
@@ -865,14 +865,14 @@ psp_error:
 		}
 		break;
 	case GPL:
-		if (fgets(fmt, sizeof(fmt), f) == NULL || strcmp(fmt, "GIMP Palette\r\n")) {
+		if (fgets(fmt, sizeof(fmt), f) == nullptr || strcmp(fmt, "GIMP Palette\r\n")) {
 gpl_error:
 			fprintf(stderr, "Error: %s is not a GIMP palette file.\n", filearg);
 			exit(1);
 		}
-		while (fgets(fmt, sizeof(fmt), f) != NULL && fmt[strlen(fmt)-1] != '\n' ) {}// Name: ...
-		while (fgets(fmt, sizeof(fmt), f) != NULL && fmt[strlen(fmt)-1] != '\n' ) {}// Columns: ...
-		if (fgets(fmt, sizeof(fmt), f) == NULL) goto gpl_error; // #
+		while (fgets(fmt, sizeof(fmt), f) != nullptr && fmt[strlen(fmt)-1] != '\n' ) {}// Name: ...
+		while (fgets(fmt, sizeof(fmt), f) != nullptr && fmt[strlen(fmt)-1] != '\n' ) {}// Columns: ...
+		if (fgets(fmt, sizeof(fmt), f) == nullptr) goto gpl_error; // #
 		uint r, g, b;
 		for (int i=0; i<256; i++) {
 			if (!fscanf(f, "%d %d %d\n", &r, &g, &b) || r > 255 || g > 255 || b > 255) {
@@ -882,7 +882,7 @@ gpl_error:
 			pal[3*i] = (uint8_t) r;
 			pal[3*i+1] = (uint8_t) g;
 			pal[3*i+2] = (uint8_t) b;
-			while (fgets(fmt, sizeof(fmt), f) != NULL && fmt[strlen(fmt)-1] != '\n' ) {}// color name
+			while (fgets(fmt, sizeof(fmt), f) != nullptr && fmt[strlen(fmt)-1] != '\n' ) {}// color name
 		}
 		break;
 	}
@@ -936,11 +936,11 @@ int _useexts=2;
 int main(int argc, char **argv)
 {
 	char directory[MAXDIR];
-	char *grffile = NULL;
+	char *grffile = nullptr;
 	int action = 0;
 	int width = 800, height = 16000, box = 16, compress = 1;
-	uint8_t *palette = NULL;
-	int *colourmap = NULL;
+	uint8_t *palette = nullptr;
+	int *colourmap = nullptr;
 	int useplaintext = 1;
 	int grfcontversion = 1;
 
