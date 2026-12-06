@@ -22,10 +22,10 @@ class multifile {
 	public:
 	multifile() {};
 	virtual ~multifile() {};
-	virtual FILE *curfile()  { return NULL; };
-	virtual FILE *nextfile() { return NULL; };
-	virtual const char *filename() { return NULL; };
-	virtual const char *getdirectory() { return NULL; };
+	virtual FILE *curfile()  { return nullptr; };
+	virtual FILE *nextfile() { return nullptr; };
+	virtual const char *filename() { return nullptr; };
+	virtual const char *getdirectory() { return nullptr; };
 };
 
 class singlefile : public multifile {

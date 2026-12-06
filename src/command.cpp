@@ -56,7 +56,7 @@ struct commandData{
 #define COMMAND_DATA_START(x) const commandData x[]={
 #define COMMAND_DATA(x) {#x,x},
 #define COMMAND_DATA_EX(val,name) {#name,val},
-#define COMMAND_DATA_END() {NULL,-1}};
+#define COMMAND_DATA_END() {nullptr,-1}};
 
 #include "command.h"
 
@@ -94,7 +94,7 @@ command::command(){
 
 int find_command(const std::string&command,const commandData type[]){
 	for(int i=0;;i++){
-		if(type[i].name==NULL)return -1;
+		if(type[i].name==nullptr)return -1;
 		if(UCase(command)==type[i].name)return type[i].value;
 	}
 }

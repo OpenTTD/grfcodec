@@ -81,7 +81,7 @@ class spritestorage {
 	virtual void setsize(int /*sx*/, int /*sy*/) {};
 	virtual int  curspritex() {return 0;};
 	virtual int  curspritey() {return 0;};
-	virtual const char *filename(){return NULL;};
+	virtual const char *filename(){return nullptr;};
 	virtual void newrow() {};
 	virtual void nextpixel(CommonPixel /*colour*/) {};
 	virtual void spritedone(int /*sx*/, int /*sy*/) {};

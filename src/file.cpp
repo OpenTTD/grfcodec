@@ -39,7 +39,7 @@ singlefile::singlefile(const char *filename, const char *mode, const char *dir)
 	if (dir)
 		directory = strdup(dir);
 	else
-		directory = NULL;
+		directory = nullptr;
 };
 
 singlefile::~singlefile()
@@ -53,6 +53,6 @@ singlefile::~singlefile()
 void singlefile::setfile(FILE *file)
 {
 	thefile = file;
-	thefilename = NULL;
+	thefilename = nullptr;
 	autoclose = 0;
 }

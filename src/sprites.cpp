@@ -252,7 +252,7 @@ int decodesprite(FILE *grf, spritestorage *imgpal, spritestorage *imgrgba, sprit
 	int sx, sy;
 
 	if (!writer || !imgpal) {
-		printf("\nparameter is NULL!\n");
+		printf("\nparameter is nullptr!\n");
 		exit(2);
 	}
 
@@ -391,13 +391,13 @@ int decodesprite(FILE *grf, spritestorage *imgpal, spritestorage *imgrgba, sprit
 		}
 
 		if (info.depth==DEPTH_32BPP) {
-			if (imgrgba == NULL) {
+			if (imgrgba == nullptr) {
 				printf("\nError: cannot decode 32bpp sprites to pcx\n");
 				exit(2);
 			}
 			writesprite(i == 0, imgrgba, writer, imgbuffer, info);
 		} else if (info.depth==DEPTH_MASK) {
-			if (imgrgba == NULL) {
+			if (imgrgba == nullptr) {
 				printf("\nError: cannot decode 32bpp sprites to pcx\n");
 				exit(2);
 			}

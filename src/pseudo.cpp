@@ -499,7 +499,7 @@ PseudoSprite&PseudoSprite::ColumnAfter(uint i){
 }
 
 static uint(PseudoSprite::* const ExtractFuncs[])(uint)const=
-	{NULL,&PseudoSprite::ExtractByte,&PseudoSprite::ExtractWord,&PseudoSprite::ExtractExtended,&PseudoSprite::ExtractDword};
+	{nullptr,&PseudoSprite::ExtractByte,&PseudoSprite::ExtractWord,&PseudoSprite::ExtractExtended,&PseudoSprite::ExtractDword};
 
 uint PseudoSprite::ExtractVariable(uint offs,uint length)const{
 	VERIFY((length&&length<5),length);

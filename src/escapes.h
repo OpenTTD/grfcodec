@@ -42,16 +42,16 @@
 	}escapes[]={
 
 #define ESCAPE(byte,str,action,off)\
-	{(char)0x##byte,(char*)("\\" str),(char)0x##action,off,NULL,NULL},
+	{(char)0x##byte,(char*)("\\" str),(char)0x##action,off,nullptr,nullptr},
 
 #define ESCAPE_79(byte,str,off)\
 	ESCAPE(byte,str,7,off) ESCAPE(byte,str,9,off)
 
 #define ESCAPE_AD(byte,str,action,off,adtl)\
-	{(char)0x##byte,(char*)("\\" str),(char)0x##action,off,__ESC_AD__##adtl,NULL},
+	{(char)0x##byte,(char*)("\\" str),(char)0x##action,off,__ESC_AD__##adtl,nullptr},
 
 #define ESCAPE_OVR(byte,str,action,ovr)\
-	{(char)0x##byte,(char*)("\\" str),(char)0x##action,0,NULL,__ESC_OVR__##ovr},
+	{(char)0x##byte,(char*)("\\" str),(char)0x##action,0,nullptr,__ESC_OVR__##ovr},
 
 #define CALLBACK_AD(name)\
 	bool __ESC_AD__##name(const uint8_t*data,uint len)

@@ -425,7 +425,7 @@ langNames::langNames(){
 	FILE*pFile=myfopen(langs);
 	char buffer[102];
 	for(uint i=0;i<0x80;i++){
-		if (fgets(buffer,102,pFile) == NULL) {
+		if (fgets(buffer,102,pFile) == nullptr) {
 			IssueMessage(0,DATAFILE_ERROR,LOAD,"langs.dat",EOF_READING_NAME,i);
 		}
 		if(buffer[strlen(buffer)-1]!='\n'){

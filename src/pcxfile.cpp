@@ -42,10 +42,10 @@ pcxfile::pcxfile()
 	py = 0;
 	bandy = -1;
 	bandlines = 0;
-	band = NULL;
+	band = nullptr;
 	run = 0;
-	curfile = NULL;
-	mfile = NULL;
+	curfile = nullptr;
+	mfile = nullptr;
 	header.window[2] = 65535;
 	codecing = 0;
 	paletted = true;
@@ -192,7 +192,7 @@ void pcxfile::endimage()
 		for (i=0; i<bandlines; i++)
 			delete[](band[i]);
 		delete[](band);
-		band = NULL;
+		band = nullptr;
 	}
 
 	filedone(1);

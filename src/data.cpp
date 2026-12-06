@@ -1168,7 +1168,7 @@ bool makedir(const std::string&dir,bool dieonfail=false){
 	}
 	if(mkdir((dir+"/.nforenum").c_str(),0755)){
 		IssueMessage(0,CREATE_FAILED,dir.c_str(),errno);
-		perror(NULL);
+		perror(nullptr);
 		if(dosleep)sleep(5);
 		if(dieonfail)exit(EDATA);
 		return false;
@@ -1198,9 +1198,9 @@ static std::string getdir(bool allow_mkdir){
 	}else{
 #if defined(_MSC_VER) && (_MSC_VER >= 1400)
 // getcwd is deprecated in MSVS 8.0+
-		char*pcwd=_getcwd(NULL,0);
+		char*pcwd=_getcwd(nullptr,0);
 #else
-		char*pcwd=getcwd(NULL,0);
+		char*pcwd=getcwd(nullptr,0);
 #endif
 		cwd=pcwd;
 		home=safetostring(getenv("HOME"));
@@ -1226,7 +1226,7 @@ FILE*tryopen(const char*name,const char*mode,bool allownull=false){
 	FILE*pFile=fopen((dir+name).c_str(),mode);
 	if(pFile||allownull)return pFile;
 	IssueMessage(0,DATAFILE_ERROR,OPEN,name+1,ERRNO,errno);
-	perror(NULL);
+	perror(nullptr);
 	assert(false);
 	exit(EDATA);
 }
@@ -1250,9 +1250,9 @@ FILE*_myfopen(files file, bool write){
 		if (__builtin_available(macOS 10.13, *)) {
 #endif
 			pFile = fmemopen(const_cast<char *>(datafiles[file].data), datafiles[file].len, "rb");
-			if (pFile == NULL) {
+			if (pFile == nullptr) {
 				IssueMessage(0, DATAFILE_ERROR, OPEN, datafiles[file].name + 1, ERRNO, errno);
-				perror(NULL);
+				perror(nullptr);
 				assert(false);
 				exit(EDATA);
 			}

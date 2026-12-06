@@ -48,7 +48,7 @@ int peek(std::istream&in){
 }
 
 void inject(const std::string&str){
-	if(_into==NULL)(*pOut)<<str<<std::endl;
+	if(_into==nullptr)(*pOut)<<str<<std::endl;
 	else _injected.push(str);
 }
 

@@ -34,7 +34,7 @@ inforeader::inforeader(char *fn, int grfcontversion)
 	std::string buffer;
 	int infover;
 
-	imgfile = NULL;
+	imgfile = nullptr;
 	imgname = "";
 
 	getline(f,buffer);		// read first line, a comment
@@ -63,7 +63,7 @@ inforeader::inforeader(char *fn, int grfcontversion)
 				while (esc>>str){
 					if(str == "=") byte--;
 					else if (str[0] == '@')
-						byte = strtol(str.c_str()+1, NULL, 16);
+						byte = strtol(str.c_str()+1, nullptr, 16);
 					else {
 						InsertEscape(str, byte++);
 					}
@@ -73,7 +73,7 @@ inforeader::inforeader(char *fn, int grfcontversion)
 		}
 	}
 
-	colourmap = NULL;
+	colourmap = nullptr;
 
 	try{
 		read_file(f,infover,grfcontversion,nfofile);
@@ -124,11 +124,11 @@ void inforeader::PrepareReal(const SpriteInfo&info){
 pcxread* inforeader::MakeReader()const{
 #ifdef WITH_PNG
 	if(toupper(imgname[imgname.length()-1])=='X')//pcx
-		return new pcxread(new singlefile(imgname.c_str(), "rb", NULL));
+		return new pcxread(new singlefile(imgname.c_str(), "rb", nullptr));
 	else //png
-		return new pngread(new singlefile(imgname.c_str(), "rb", NULL));
+		return new pngread(new singlefile(imgname.c_str(), "rb", nullptr));
 #else
-	return new pcxread(new singlefile(imgname.c_str(), "rb", NULL));
+	return new pcxread(new singlefile(imgname.c_str(), "rb", nullptr));
 #endif
 }
 
@@ -284,7 +284,7 @@ void infowriter::flush()
 								if(escapes[k].byte==d->data[j]&&
 									escapes[k].action==d->data[0]&&
 									(escapes[k].override?escapes[k].override(d->data,j):escapes[k].pos==j)&&
-									(escapes[k].additional==NULL||escapes[k].additional(d->data,d->size))){
+									(escapes[k].additional==nullptr||escapes[k].additional(d->data,d->size))){
 										fprintf(info," %s",escapes[k].str);
 										break;
 									}
