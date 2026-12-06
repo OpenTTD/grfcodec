@@ -8,6 +8,8 @@
 class pcxwrite : public pcxfile, public spritestorage {
 public:
 	pcxwrite(std::unique_ptr<multifile> &&mfile);
+	pcxwrite(const pcxwrite &) = delete;
+	pcxwrite &operator=(const pcxwrite &) = delete;
 
 	void filedone(int final) override;
 	void filestart(bool paletted) override;
@@ -42,14 +44,13 @@ private:
 	CommonPixel background;
 	CommonPixel border;
 	int borderskip, spriteno, lastdigitx;
-
-	pcxwrite(const pcxwrite&);//not copyable: pcxfile::colormap
-	void operator=(const pcxwrite&);//not assignable: pcxfile::colormap
 };
 
 class pcxread : public pcxfile {
 	public:
 	pcxread(std::unique_ptr<singlefile> &&mfile);
+	pcxread(const pcxread &) = delete;
+	pcxread &operator=(const pcxread &) = delete;
 
 	void filestart(bool paletted) override;
 
@@ -60,8 +61,6 @@ class pcxread : public pcxfile {
 
 private:
 	std::unique_ptr<multifile> mfile;
-	pcxread(const pcxread&); //not copyable: pcxfile::colormap
-	void operator=(const pcxread&); //not assignable: pcx::colormap
 };
 
 #endif /* _PCXSPRIT_H */

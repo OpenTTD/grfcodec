@@ -9,6 +9,8 @@
 class pngwrite: public pcxwrite {
 	public:
 	pngwrite(std::unique_ptr<multifile> &&mfile, bool paletted);
+	pngwrite(const pngwrite &) = delete;
+	pngwrite &operator=(const pngwrite &) = delete;
 	~pngwrite() override;
 
 	void filestart(bool) override;
@@ -19,10 +21,6 @@ class pngwrite: public pcxwrite {
 	void encodebytes(const CommonPixel *buffer, int num) override;
 
 	private:
-	pngwrite(const pngwrite&);
-	void operator=(const pngwrite&);
-
-	private:
 	png_struct *png;
 	png_info *info;
 	std::vector<uint8_t> cache;
@@ -31,14 +29,12 @@ class pngwrite: public pcxwrite {
 class pngread: public pcxread {
 	public:
 	pngread(std::unique_ptr<singlefile> &&mfile);
+	pngread(const pngread &) = delete;
+	pngread &operator=(const pngread &) = delete;
 	~pngread() override;
 
 	void filestart(bool paletted) override;
 	void setline(CommonPixel *band) override;
-
-	private:
-	pngread(const pngread&);
-	void operator=(const pngread&);
 
 	private:
 	std::unique_ptr<multifile> mfile;
