@@ -6,6 +6,7 @@
 #include <string>
 #include <memory>
 
+#include "colourmap.h"
 #include "pcxsprit.h"
 #include "pngsprit.h"
 #include "sprites.h"
@@ -17,7 +18,7 @@ class inforeader {
 	const Sprite&operator[](int x)const{return *(nfofile[x]);}
 	int size()const{return nfofile.size();}
 
-	void installmap(int *map);
+	void installmap(const ColourMap &map);
 
 	long imgsize;
 	int sx, sy;
@@ -30,7 +31,7 @@ class inforeader {
 	protected:
 
 	std::string imgname;
-	int *colourmap;
+	const ColourMap *colourmap = &default_colourmap;
 	std::vector<std::unique_ptr<Sprite>> nfofile;
 private:
 	std::unique_ptr<pcxread> MakeReader()const;

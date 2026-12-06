@@ -51,7 +51,6 @@
 #include "grfcomm.h"
 #include "info.h"
 #include "version.h"
-#include "conv.h"
 #include "nfosprite.h"
 #include "path.h"
 
@@ -199,8 +198,6 @@ static const defpal defpals[] =
 	{ "TTDPBASEW",	PAL_ttw_norm },
 };
 
-static int *colourmaps[] = { palmap0, palmap1 };
-
 bool _interactive;
 bool _best_compression = false;
 
@@ -330,7 +327,7 @@ static const char header[] = {
 	'\x0D', '\x0A', '\x1A', '\x0A', // Detect garbled transmission
 };
 
-static int encode(const char *file, const char *dir, int compress, int *colourmap, int grfcontversion)
+static int encode(const char *file, const char *dir, int compress, const ColourMap *colourmap, int grfcontversion)
 {
 	char *grfnew, *infofile;
 	FILE *grf;
@@ -344,8 +341,8 @@ static int encode(const char *file, const char *dir, int compress, int *colourma
 
 	free(infofile);
 
-	if (colourmap)
-		info.installmap(colourmap);
+	if (colourmap != nullptr)
+		info.installmap(*colourmap);
 
 	long totaluncomp = 1, totalcomp = 1;
 	long totaltransp = 1, totaluntransp = 1;
@@ -679,7 +676,7 @@ static void read_grf_sprite_offsets(FILE *grf)
 	fseek(grf, pos, SEEK_SET);
 }
 
-static int decode(const char *file, const char *dir, const uint8_t *palette, int box, int width, int height, int *colourmap, int useplaintext)
+static int decode(const char *file, const char *dir, const uint8_t *palette, int box, int width, int height, const ColourMap *colourmap, int useplaintext)
 {
 	int count, result, lastpct = -1;
 	FILE *grf, *info;
@@ -774,8 +771,8 @@ static int decode(const char *file, const char *dir, const uint8_t *palette, int
 
 	infowriter writer(info, useplaintext, pcx->getdirectory());
 
-	if (colourmap)
-		pcx->installwritemap(colourmap);
+	if (colourmap != nullptr)
+		pcx->installwritemap(*colourmap);
 
 	pcx->startimage(true, width, height, box, box);
 	if (pcx32 != nullptr) pcx32->startimage(false, width, height, box, box);
@@ -945,7 +942,7 @@ int main(int argc, char **argv)
 	int action = 0;
 	int width = 800, height = 16000, box = 16, compress = 1;
 	uint8_t *palette = nullptr;
-	int *colourmap = nullptr;
+	const ColourMap *colourmap = nullptr;
 	int useplaintext = 1;
 	int grfcontversion = 1;
 
@@ -1025,7 +1022,7 @@ int main(int argc, char **argv)
 				printf("%s\n", version);
 				showcolourmaps();
 				exit(1);
-			} else if (mapnum < sizeof(colourmaps)/sizeof(colourmaps[0]) ) {
+			} else if (mapnum < colourmaps.size()) {
 				colourmap = colourmaps[mapnum];
 			} else {
 				usage();

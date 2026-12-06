@@ -2,7 +2,7 @@
 // convert between DOS and Windows GRF files
 
 // map DOS to Windows
-int palmap0[] = {
+ColourMap palmap_dos_to_windows{
 	   0, 215, 216, 136,  88, 106,  32,  33,	// 0..7
 	  40, 245,  10,  11,  12,  13,  14,  15,	// 8..15
 	  16,  17,  18,  19,  20,  21,  22,  23,	// 16..23
@@ -38,7 +38,7 @@ int palmap0[] = {
 };
 
 // map Windows to DOS
-int palmap1[] = {
+ColourMap palmap_windows_to_dos{
 	   0, 180,   2,   3,   4,   5,   6, 215,	// 0..7
 	 216, 219,  10,  11,  12,  13,  14,  15,	// 8..15
 	  16,  17,  18,  19,  20,  21,  22,  23,	// 16..23
