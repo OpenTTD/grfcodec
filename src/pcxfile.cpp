@@ -54,8 +54,6 @@ pcxfile::pcxfile()
 
 pcxfile::~pcxfile()
 {
-	delete(mfile);
-
 	if (band) {
 		for (int i=0; i<bandlines; i++)
 			delete[](band[i]);
@@ -63,10 +61,10 @@ pcxfile::~pcxfile()
 	}
 }
 
-void pcxfile::setfile(multifile *mfile)
+void pcxfile::setfile(std::unique_ptr<multifile> &&mfile)
 {
-	pcxfile::mfile = mfile;
-	curfile = mfile->curfile();
+	pcxfile::mfile = std::move(mfile);
+	curfile = pcxfile::mfile->curfile();
 }
 
 void pcxfile::newfile(bool paletted, int sx)

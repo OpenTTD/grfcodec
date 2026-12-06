@@ -730,32 +730,36 @@ static int decode(const char *file, const char *dir, const uint8_t *palette, int
 		fgetc(grf); // Compression
 	}
 
-	// We do the 'file' and 'writer' seperate to make
-	//   this a little bit less messy
-	multifile *imgname, *imgname32;
-	pcxwrite *pcx, *pcx32;
+	std::unique_ptr<pcxwrite> pcx;
+	std::unique_ptr<pcxwrite> pcx32;
+	{
+		// Scoped to ensure imgname/imgname32 are not used after they are moved.
+		// We do the 'file' and 'writer' separately to make this a little bit less messy
+		std::unique_ptr<multifile> imgname;
+		std::unique_ptr<multifile> imgname32;
 
-	if (height == -1) {
-		imgname   = new singlefile(spritefilename(file, dir, getoutputext(false), -2, "wb", 1),"wb", dir);
-		imgname32 = new singlefile(spritefilename(file, dir, getoutputext(true),  -2, "wb", 1),"wb", dir);
-	} else {
-		imgname   = new spritefiles(file, dir, false);
-		imgname32 = new spritefiles(file, dir, true);
-	}
+		if (height == -1) {
+			imgname = std::make_unique<singlefile>(spritefilename(file, dir, getoutputext(false), -2, "wb", 1),"wb", dir);
+			imgname32 = std::make_unique<singlefile>(spritefilename(file, dir, getoutputext(true),  -2, "wb", 1),"wb", dir);
+		} else {
+			imgname = std::make_unique<spritefiles>(file, dir, false);
+			imgname32 = std::make_unique<spritefiles>(file, dir, true);
+		}
 
-	// Select the appropriate writer
-	switch (_outputformat) {
+		// Select the appropriate writer
+		switch (_outputformat) {
 #ifdef WITH_PNG
-		case SSF_PNG:
-			pcx   = new pngwrite(imgname, false);
-			pcx32 = new pngwrite(imgname32, true);
-			break;
+			case SSF_PNG:
+				pcx = std::make_unique<pngwrite>(std::move(imgname), false);
+				pcx32 = std::make_unique<pngwrite>(std::move(imgname32), true);
+				break;
 #endif
-		case SSF_PCX:
-		default:
-			pcx   = new pcxwrite(imgname);
-			pcx32 = nullptr;
-			break;
+			case SSF_PCX:
+			default:
+				pcx = std::make_unique<pcxwrite>(std::move(imgname));
+				pcx32 = nullptr;
+				break;
+		}
 	}
 
 	if (!pcx) {
@@ -791,7 +795,7 @@ static int decode(const char *file, const char *dir, const uint8_t *palette, int
 		pcx->newsprite();
 		if (pcx32 != nullptr) pcx32->newsprite();
 
-		result = decodesprite(grf, pcx, pcx32, &writer, count, grfcontversion);
+		result = decodesprite(grf, pcx.get(), pcx32.get(), &writer, count, grfcontversion);
 		writer.flush();
 		count++;
 	} while (result);
@@ -799,9 +803,6 @@ static int decode(const char *file, const char *dir, const uint8_t *palette, int
 
 	pcx->endimage();
 	if (pcx32 != nullptr) pcx32->endimage();
-	delete(pcx);	// closes output file
-	delete(pcx32);
-	if (pcx32 == nullptr) delete imgname32;
 
 	writer.flush();
 	writer.done(count);

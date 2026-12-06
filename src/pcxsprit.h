@@ -7,7 +7,7 @@
 
 class pcxwrite : public pcxfile, public spritestorage {
 	public:
-	pcxwrite(multifile *mfile);
+	pcxwrite(std::unique_ptr<multifile> &&mfile);
 
 	virtual void filedone(int final);
 	virtual void filestart(bool paletted);
@@ -50,7 +50,7 @@ class pcxwrite : public pcxfile, public spritestorage {
 
 class pcxread : public pcxfile {
 	public:
-	pcxread(singlefile *mfile);
+	pcxread(std::unique_ptr<singlefile> &&mfile);
 
 	virtual void filestart(bool paletted);
 
@@ -59,8 +59,8 @@ class pcxread : public pcxfile {
 
 	void readheader();
 
-	private:
-	multifile *mfile;
+private:
+	std::unique_ptr<multifile> mfile;
 	pcxread(const pcxread&); //not copyable: pcxfile::colormap
 	void operator=(const pcxread&); //not assignable: pcx::colormap
 };
