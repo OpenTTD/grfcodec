@@ -38,7 +38,6 @@
 
 typedef unsigned int uint;
 typedef unsigned short ushort;
-typedef unsigned char uchar;
 
 #if defined DEBUG || defined _DEBUG
 #define verify assert

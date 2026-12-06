@@ -394,7 +394,7 @@ int CheckString(PseudoSprite&data,uint&offs,int perms,bool include_00_safe,std::
 	INTERNAL_ERROR(retInfo,retInfo);
 }
 
-static const uchar stackSize[]={0,1,2,2,4,2,8};
+static const uint8_t stackSize[] = {0, 1, 2, 2, 4, 2, 8};
 
 std::string MakeStack(int items,...){
 	std::string ret;

@@ -22,6 +22,7 @@
 #ifndef _RENUM_PSEUDO_H_INCLUDED_
 #define _RENUM_PSEUDO_H_INCLUDED_
 
+#include<cstdint>
 #include<string>
 #include<map>
 #include<vector>
@@ -78,7 +79,7 @@ public:
 	PseudoSprite&SetByteAt(uint,uint);
 	PseudoSprite&SetWordAt(uint,uint);
 	PseudoSprite&SetDwordAt(uint,uint);
-	PseudoSprite&Append(uchar);
+	PseudoSprite&Append(uint8_t);
 
 	PseudoSprite&ColumnAfter(uint);
 
@@ -127,7 +128,7 @@ private:
 	bool UseOrig()const;
 
 	std::string orig,packed;
-	std::map<uint, uchar> beauty;
+	std::map<uint, uint8_t> beauty;
 	std::vector<std::string> context;
 	std::map<uint, std::string> ext_print;
 	bool valid,useorig;
