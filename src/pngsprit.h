@@ -8,7 +8,7 @@
 
 class pngwrite: public pcxwrite {
 	public:
-	pngwrite(multifile *mfile, bool paletted);
+	pngwrite(std::unique_ptr<multifile> &&mfile, bool paletted);
 	~pngwrite();
 
 	void filestart(bool);
@@ -30,7 +30,7 @@ class pngwrite: public pcxwrite {
 
 class pngread: public pcxread {
 	public:
-	pngread(singlefile * mfile);
+	pngread(std::unique_ptr<singlefile> &&mfile);
 	~pngread();
 
 	void filestart(bool paletted);
@@ -41,7 +41,7 @@ class pngread: public pcxread {
 	void operator=(const pngread&);
 
 	private:
-	multifile *mfile;
+	std::unique_ptr<multifile> mfile;
 	png_struct *png;
 	png_info *info;
 	bool paletted;

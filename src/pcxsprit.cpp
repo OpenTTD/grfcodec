@@ -49,9 +49,9 @@ _( _OO_, _OOO ),_( OOOO, OOO_ ),_( __O_, OOO_),_( _OO_, _O__),_( _OO_, _OO_ ), _
 #undef _
 
 
-pcxwrite::pcxwrite(multifile *mfile)
+pcxwrite::pcxwrite(std::unique_ptr<multifile> &&mfile)
 {
-	setfile(mfile);
+	setfile(std::move(mfile));
 	spriteno=-1;	// so the first one will be 0
 	lastdigitx = -50;
 }
@@ -263,9 +263,9 @@ void pcxwrite::setpalette(const uint8_t *palette)
 *						*
 \***********************/
 
-pcxread::pcxread(singlefile *mfile)
+pcxread::pcxread(std::unique_ptr<singlefile> &&mfile)
 {
-	setfile(mfile);
+	setfile(std::move(mfile));
 };
 
 void pcxread::filestart(bool paletted)
