@@ -272,41 +272,51 @@ void varRange::UpdateRange(uint Var,uint op,uint shift,const PseudoSprite&data,u
 	assert(var.min<=var.max);
 	assert(dflt.min<=dflt.max);
 	switch(op){
-	case(uint)-1://First run
-	case 0xF:// Discard left
+	case (uint)-1: //First run
+	case 0xF: // Discard left
 		dflt=var;
-	case 0xE:// Store
-	case 0x10://Persistent store
+
+	case 0xE: // Store
+	case 0x10: //Persistent store
 		break;
-	case 0:// +
-	case 0xC:// |
-	case 0xD:// ^
+
+	case 0: // +
+	case 0xC: // |
+	case 0xD: // ^
 		if((dflt.min+=var.min).LastOpOverflow()||(dflt.max+=var.max).LastOpOverflow()){
 			dflt.min=0;
 			dflt.max=rangemax[width];
 		}
 		break;
-	case 1:// -
+
+	case 1: // -
 		if((dflt.min-=var.max).LastOpOverflow()||(dflt.max-=var.min).LastOpOverflow()){
 			dflt.min=0;
 			dflt.max=rangemax[width];
 		}
 		break;
-	case 2:case 3:case 6:case 7://SIGNED min,max,/,%
+
+	case 2:
+	case 3:
+	case 6:
+	case 7: //SIGNED min,max,/,%
 		dflt.min=0;
 		dflt.max=rangemax[width];
 		//TODO: signed op support
 		break;
-	case 4:// min
-	case 0xB:// &
+
+	case 4: // min
+	case 0xB: // &
 		dflt.min=std::min(dflt.min,var.min);
 		dflt.max=std::min(dflt.max,var.max);
 		break;
-	case 5:// max
+
+	case 5: // max
 		dflt.min=std::max(dflt.min,var.min);
 		dflt.max=std::max(dflt.max,var.max);
 	/* FALLTHROUGH */
-	case 8:// /
+
+	case 8: // /
 		if(var.min==0){
 			dflt.min=0;
 			dflt.max=rangemax[width];
@@ -315,24 +325,29 @@ void varRange::UpdateRange(uint Var,uint op,uint shift,const PseudoSprite&data,u
 			dflt.max/=var.min;
 		}
 		break;
-	case 9:// %
+
+	case 9: // %
 		dflt.min=0;
 		dflt.max=var.max;
 		break;
-	case 0xA:// *
+
+	case 0xA: // *
 		if((dflt.min*=var.min).LastOpOverflow()||(dflt.max*=var.max).LastOpOverflow()){
 			var.min=0;
 			var.max=rangemax[width];
 		}
 		break;
-	case 0x12:case 0x13:	// <=>
+
+	case 0x12:
+	case 0x13: // <=>
 		dflt.min=0;
 		dflt.max=2;
 		break;
-	case 0x11:	// ROR
-	case 0x14:	// SHL
-	case 0x15:	// SHR
-	case 0x16:	// SAR
+
+	case 0x11: // ROR
+	case 0x14: // SHL
+	case 0x15: // SHR
+	case 0x16: // SAR
 	default:
 		dflt.min=0;
 		dflt.max=rangemax[width];

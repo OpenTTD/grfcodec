@@ -383,7 +383,7 @@ static int encode(const char *file, const char *dir, int compress, int *colourma
 			}
 
 			switch(info[i].GetType()){
-			case Sprite::ST_INCLUDE:{
+			case Sprite::ST_INCLUDE: {
 				static const char *action = "copying binary blob";
 				if (pass != grfcontversion) {
 					writespritesize(action, 4, grfcontversion, grf);
@@ -458,7 +458,8 @@ static int encode(const char *file, const char *dir, int compress, int *colourma
 				fclose(bin);
 			}
 				break;
-			case Sprite::ST_PSEUDO:{
+
+			case Sprite::ST_PSEUDO: {
 				if (pass != 1) {
 					break;
 				}
@@ -483,7 +484,8 @@ static int encode(const char *file, const char *dir, int compress, int *colourma
 				}
 			}
 				break;
-			case Sprite::ST_REAL:{	// real sprite, encode it
+
+			case Sprite::ST_REAL: { // real sprite, encode it
 				static const char *action = "writing real sprite";
 
 				const Real&sprite=(Real&)info[i];
@@ -843,6 +845,7 @@ static uint8_t *readpal(const char *filearg)
 			exit(1);
 		}
 		break;
+
 	case PSP:
 		char fmt[16];
 		if (fgets(fmt, sizeof(fmt), f) == nullptr || strcmp(fmt, "JASC-PAL\r\n")) {
@@ -864,6 +867,7 @@ psp_error:
 			}
 		}
 		break;
+
 	case GPL:
 		if (fgets(fmt, sizeof(fmt), f) == nullptr || strcmp(fmt, "GIMP Palette\r\n")) {
 gpl_error:
@@ -963,43 +967,54 @@ int main(int argc, char **argv)
 		case 'e':
 			action = 1;
 			break;
+
 		case 'd':
 			action = 2;
 			break;
+
 		case 'v':
 			printf("%s\n", version);
 			return 0;
+
 		case 'w':
 			width = std::min(std::max(atoi(optarg), 16), 65535);
 			break;
+
 		case 'h':
 			height = std::min(std::max(atoi(optarg), 16), 65535);
 			break;
+
 		case 'b':
 			box = atoi(optarg);
 			break;
+
 		case 'n':
 			_best_compression = true;
 			break;
+
 		case 'p':
 			unsigned int palnum;
 			palnum = atoi(optarg);
 			if ( (palnum > 0) &&
 				(palnum <= sizeof(defaultpalettes)/sizeof(defaultpalettes[0])) ) {
 					palette = defaultpalettes[palnum-1];
-				} else if (*optarg == '?') {
-					showpalettetext();
-					exit(1);
-				} else
-					palette = readpal(optarg);
-				break;
+			} else if (*optarg == '?') {
+				showpalettetext();
+				exit(1);
+			} else {
+				palette = readpal(optarg);
+			}
+			break;
+
 		case 'c':
 			_crop++;
 			break;
+
 		case 'g':
 			grfcontversion = atoi(optarg);
 			if (grfcontversion < 1 || grfcontversion > 2) usage();
 			break;
+
 		case 'm':
 		case 'M':
 			_mapAll= opt=='M';
@@ -1010,32 +1025,40 @@ int main(int argc, char **argv)
 				showcolourmaps();
 				exit(1);
 			} else if (mapnum < sizeof(colourmaps)/sizeof(colourmaps[0]) ) {
-					colourmap = colourmaps[mapnum];
-				} else {
-					usage();
-				}
-				break;
+				colourmap = colourmaps[mapnum];
+			} else {
+				usage();
+			}
+			break;
+
 		case 'u':
 			compress = 0;
 			break;
+
 		case 't':
 			useplaintext = 0;
 			break;
+
 		case 'f':
 			_force=true;
 			break;
+
 		case 'x':
 			if(_useexts)_useexts--;
 			break;
+
 		case 'q':
 			_quiet++;
 			break;
+
 		case 's':
 			_interactive = false;
 			break;
+
 		case 'X':
 			_hexspritenums=true;
 			break;
+
 		case 'o':
 			if (*optarg == '?') {
 				showimageformats();
@@ -1043,6 +1066,7 @@ int main(int argc, char **argv)
 			}
 			_outputformat = setoutputformat(optarg);
 			break;
+
 		default:
 			usage();
 		}

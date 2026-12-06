@@ -283,6 +283,7 @@ static void FormatSprite(PseudoSprite&str, uint&ofs, const uint format, const ui
 					IssueMessage(ERROR,ACT3_PRECEDES_PROP08,ofs,str.ExtractWord(ofs));
 			}
 			break;
+
 		case 1:
 			if(IsSpecial(format)) {
 				str.SetText(ofs);
@@ -290,12 +291,14 @@ static void FormatSprite(PseudoSprite&str, uint&ofs, const uint format, const ui
 				str.SetText(ofs,GetWidth(format));
 			}
 			break;
+
 		case 2:		// Decimal (or date)
 			if (IsSpecial(format))
 				str.SetDate(ofs,GetWidth(format));
 			else
 				str.SetDec(ofs,GetWidth(format));
 			break;
+
 		case 3:		// BE hex
 			if (IsSpecial(format)) {
 				if (GetWidth(format)==2) {	// Check word against defined TextIDs.
@@ -462,9 +465,11 @@ bool Check0::CheckVar(uint&str_loc,PseudoSprite&str,const PropData&vdata,bool ca
 			continue;
 		}
 		switch(ch){
-		case '|':return true;
+		case '|':
+			return true;
+
 		case 'l':
-		case 'm':{
+		case 'm': {
 			uint len=(ch=='m'?vdata.GetData(++i):1);
 			for(uint k=0;k<len;k++){
 				/* Check for a specific raw data value.
@@ -480,8 +485,9 @@ bool Check0::CheckVar(uint&str_loc,PseudoSprite&str,const PropData&vdata,bool ca
 			}
 			break;
 		}
+
 		case 'e':
-		case 'n':{
+		case 'n': {
 			uint lhs=vdata.GetValue(++i,decoded);
 			uint rhs=vdata.GetValue(++i,decoded);
 			const PropData &vdata2 = vdata.GetVarLength(i);
@@ -503,7 +509,8 @@ bool Check0::CheckVar(uint&str_loc,PseudoSprite&str,const PropData&vdata,bool ca
 			}
 			break;
 		}
-		case 'r':{
+
+		case 'r': {
 			const PropData &vdata2 = vdata.GetVarLength(i);
 			uchar repeat_data=vdata.GetData(++i);
 			uint times=vdata.GetValue(++i,decoded);
@@ -518,7 +525,8 @@ bool Check0::CheckVar(uint&str_loc,PseudoSprite&str,const PropData&vdata,bool ca
 			}
 			break;
 		}
-		case '*':{
+
+		case '*': {
 			const PropData &vdata2 = vdata.GetVarLength(i);
 			uchar repeat_data=vdata.GetData(++i);
 			int term_len=vdata.GetData(++i);
@@ -529,11 +537,13 @@ bool Check0::CheckVar(uint&str_loc,PseudoSprite&str,const PropData&vdata,bool ca
 				term=vdata.GetData(++i);
 				ExtractTerm=&PseudoSprite::ExtractByte;
 				break;
+
 			case 2:
 				term=vdata.GetData(++i);
 				term|=vdata.GetData(++i)<<8;
 				ExtractTerm=&PseudoSprite::ExtractWord;
 				break;
+
 			case 4:
 				term=vdata.GetData(++i);
 				term|=vdata.GetData(++i)<<8;
@@ -563,12 +573,16 @@ bool Check0::CheckVar(uint&str_loc,PseudoSprite&str,const PropData&vdata,bool ca
 				return false;
 			}
 			break;
-		}case 0xFD:
+		}
+
+		case 0xFD:
 			pass.push_back(vdata.GetValue(++i,decoded));
 			break;
+
 		case 0xFE:
 			CheckVar(str_loc, str, vdata.GetVarLength(i), false, false, pass);
 			break;
+
 		default:
 			switch(GetWidth(ch)){
 			case 1:
@@ -577,8 +591,10 @@ bool Check0::CheckVar(uint&str_loc,PseudoSprite&str,const PropData&vdata,bool ca
 			case 4:
 				decoded.push_back(str.ExtractVariable(str_loc,GetWidth(ch)));
 				FormatSprite(str,str_loc,ch);
+
 			case 0:
 				break;
+
 			DEFAULT(ch)
 			}
 			if(GetLinebreak(ch)==3){

@@ -78,11 +78,13 @@ void Act5CountWarn(const std::vector<int>&sizes){
 	switch(count){
 	case 1:
 		break;
+
 	default:
 		for(int i=2;i<count;i++)
 			str += ", "+mysprintf("%S",ACT5_SIZE, sizes[i], sizes[i]);
 		str+=",";
 		//fallthrough
+
 	case 2:
 		str += mysprintf("%S",ACT5_ORSIZE, sizes[count], sizes[count]);
 	}

@@ -190,6 +190,7 @@ void check_sprite(SpriteType type){
 			status.state=UNKNOWN;
 		}
 		return;
+
 	case FIND_REAL:
 	case FIND_REAL_OR_RECOLOR:
 		if(type==INCLUDE){
@@ -202,6 +203,7 @@ void check_sprite(SpriteType type){
 			status.state=UNKNOWN;
 		}
 		return;
+
 	case FIND_INCLUDE:
 		if(type==REAL){
 			IssueMessage(ERROR,UNEXPECTED,REAL_S);
@@ -213,6 +215,7 @@ void check_sprite(SpriteType type){
 			status.state=UNKNOWN;
 		}
 		return;
+
 	case FIND_RECOLOR:
 		if(type==REAL){
 			IssueMessage(ERROR,UNEXPECTED,REAL_S);
@@ -223,7 +226,10 @@ void check_sprite(SpriteType type){
 		}else if(++status.seensprites==status.expectedsprites)
 			status.state=FIND_PSEUDO;
 		return;
-	case UNKNOWN:return;
+
+	case UNKNOWN:
+		return;
+
 	DEFAULT(status.state)
 	}
 }
@@ -259,7 +265,8 @@ void check_sprite(PseudoSprite&data){
 				status.spritenum,status.expectedsprites,status.seensprites);
 			status.state=UNKNOWN;
 		case FIND_PSEUDO:
-		case UNKNOWN:break;
+		case UNKNOWN:
+			break;
 		DEFAULT(status.state)
 		}
 	}
@@ -278,6 +285,7 @@ void check_sprite(PseudoSprite&data){
 		data.SetAllHex();
 		Check0(data);
 		break;
+
 	case 1:
 		data.SetAllHex();
 		status.expectedsprites=Check1(data);
@@ -285,16 +293,20 @@ void check_sprite(PseudoSprite&data){
 		status.spritenum=_spritenum;
 		status.seensprites=0;
 		break;
+
 	case 2:
 		Check2(data);
 		break;
+
 	case 3:
 		data.SetAllHex();
 		Check3(data);
 		break;
+
 	case 4:
 		Check4(data);
 		break;
+
 	case 5:
 		data.SetAllHex();
 		status.expectedsprites=Check5(data,status.state);
@@ -302,14 +314,19 @@ void check_sprite(PseudoSprite&data){
 		status.spritenum=_spritenum;
 		status.seensprites=0;
 		break;
+
 	case 6:
 		data.SetAllHex();
 		status.minnextlen=Check6(data);
 		break;
-	case 7:case 9:{
+
+	case 7:
+	case 9: {
 		status.defined10IDs.use(Check7(data));
 		break;
-	}case 8:{
+	}
+
+	case 8: {
 		if(status.act8!=0&&status.act8!=(unsigned)-1)IssueMessage(ERROR,DUPLICATE_ACT,8,status.act8);
 		status.act8=_spritenum;
 		_grfver=data.ExtractByte(1);
@@ -334,7 +351,9 @@ void check_sprite(PseudoSprite&data){
 		CheckString(data,offs,CTRL_COLOR|CTRL_NEWLINE);
 		if(offs<length)IssueMessage(WARNING2,EXTRA_DATA,length,offs);
 		break;
-	}case 0xA:
+	}
+
+	case 0xA:
 		data.SetAllHex();
 		status.state=UNKNOWN;
 		status.seensprites=data.ExtractByte(1);
@@ -359,14 +378,19 @@ void check_sprite(PseudoSprite&data){
 		status.seensprites=0;
 		SetState(FIND_REAL_OR_RECOLOR);
 		break;
+
 	case 0xB:
 		data.SetAllHex();
 		CheckB(data);
-	case 0xC:break;
+
+	case 0xC:
+		break;
+
 	case 0xD:
 		if(CheckD(data,length))Seen8(0xD);
 		break;
-	case 0xE:{
+
+	case 0xE: {
 		uint numids=data.SetHex(1).ExtractByte(1);
 		if(_autocorrect&&length%4==2&&length/4!=numids&&length/4<256){
 			IssueMessage(0,CONSOLE_AUTOCORRECT,_spritenum);
@@ -384,10 +408,13 @@ void check_sprite(PseudoSprite&data){
 		}
 		delete[]id;
 		break;
-	}case 0xF:
+	}
+
+	case 0xF:
 		CheckF(data);
 		break;
-	case 0x10:{
+
+	case 0x10: {
 		if(length<2){
 			IssueMessage(FATAL,INVALID_LENGTH,ACTION,0x10,AT_LEAST,2);
 			break;
@@ -402,7 +429,9 @@ void check_sprite(PseudoSprite&data){
 		}
 		status.defined10IDs.define(label);
 		break;
-	}case 0x11:
+	}
+
+	case 0x11:
 		status.state=UNKNOWN;
 		data.SetAllHex();
 		if(CheckLength(length,3,INVALID_LENGTH,ACTION,0x11,EXACTLY,3))return;
@@ -412,6 +441,7 @@ void check_sprite(PseudoSprite&data){
 		SetState(FIND_INCLUDE);
 		status.seensprites=0;
 		break;
+
 	case 0x12:
 		data.SetAllHex();
 		status.state=UNKNOWN;
@@ -439,23 +469,29 @@ void check_sprite(PseudoSprite&data){
 		status.seensprites=0;
 		SetState(FIND_REAL);
 		break;
+
 	case 0x13:
 		Check13(data);
 		break;
+
 	case 0x14:
 		if (status.act14==0) status.act14=_spritenum;
 		Check14(data);
 		break;
-	case 0xFE:{
+
+	case 0xFE: {
 		if(CheckLength(length,8,INVALID_LENGTH,IMPORTS,EXACTLY,8))return;
 		uint feat=data.SetAllHex().ExtractByte(1);
 		if(feat)IssueMessage(ERROR,INVALID_LITERAL,1,feat,0);
 		if(data.ExtractByte(2)==0xFF)IssueMessage(WARNING1,INVALID_GRFID,2,0x11);
 		data.SetGRFID(2);
 		break;
-	}case 0xFF:
+	}
+
+	case 0xFF:
 		//if(data.ExtractByte(data.ExtractByte(1)+2))
 		break;
+
 	default:
 		IssueMessage(FATAL,INVALID_ACTION);
 	}
@@ -473,11 +509,14 @@ void final_sanity(){
 		case FIND_REAL_OR_RECOLOR:
 			IssueMessage(ERROR,INSUFFICIENT,REAL_S,status.spritenum,status.expectedsprites,status.seensprites);
 			break;
+
 		case FIND_INCLUDE:
 			IssueMessage(ERROR,INSUFFICIENT,BIN_INCLUDE,status.spritenum,status.expectedsprites,status.seensprites);
 			break;
+
 		case FIND_RECOLOR:
 			IssueMessage(ERROR,INSUFFICIENT,RECOLOR_TABLE,status.spritenum,status.expectedsprites,status.seensprites);
+
 		default:;//Intentionally ignoring FIND_PSEUDO and UNKNOWN
 		}
 	}

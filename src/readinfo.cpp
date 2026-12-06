@@ -291,8 +291,10 @@ Pseudo::Pseudo(size_t num,int infover,int grfcontversion,const std::string&sprit
 	while(in){
 		eat_white(in);
 		switch(in.peek()){
-		case EOF:continue;
-		case'"':
+		case EOF:
+		continue;
+
+		case '"':
 			in.ignore();
 			while(true){
 				if(!in.get(ch))
@@ -301,13 +303,15 @@ Pseudo::Pseudo(size_t num,int infover,int grfcontversion,const std::string&sprit
 					break;
 				if(ch=='\\'&&infover>6){
 					switch(ch=(char)in.get()){
-					case'n':
+					case 'n':
 						ch='\r';//TTD uses Mac-style linefeeds (\r)
 						break;
-					case'"':
-					case'\\':
+
+					case '"':
+					case '\\':
 						break;
-					case'U':{
+
+					case 'U': {
 						uint x=ReadHex(in,4);
 						if(!in)
 							throw Sprite::unparseable("Could not parse quoted escape sequence",num);
@@ -329,15 +333,19 @@ Pseudo::Pseudo(size_t num,int infover,int grfcontversion,const std::string&sprit
 				out.put(ch);
 			}
 			break;
-		case'/':case'#':case';'://comment
+
+		case '/':
+		case '#':
+		case ';': //comment
 			in.ignore(INT_MAX,'\n');
 			break;
-		case'\\':
+
+		case '\\':
 			if(infover>6){
 				in.ignore();
 				uint x;
 				switch(in.get()){
-				case'b':
+				case 'b':
 					if(in.peek()=='*'){// \b*
 						x = ReadValue(in.ignore(), _BX_);
 						if(!in||x>0xFFFF)break;//invalid
@@ -352,13 +360,15 @@ Pseudo::Pseudo(size_t num,int infover,int grfcontversion,const std::string&sprit
 					if(!in||x>0xFF)break;//invalid
 					out.put((char)x);
 					continue;
-				case'w':
+
+				case 'w':
 					x = ReadValue(in, _W_);
 					if(!in||x>0xFFFF)break;//invalid
 					out.put(x);
 					out.put(x>>8);
 					continue;
-				case'd':
+
+				case 'd':
 					x = ReadValue(in, _D_);
 					if(!in)break;
 					out.put(x);
@@ -366,7 +376,8 @@ Pseudo::Pseudo(size_t num,int infover,int grfcontversion,const std::string&sprit
 					out.put(x>>16);
 					out.put(x>>24);
 					continue;
-				default:{
+
+				default: {
 					in.unget();
 					std::string esc;
 					in>>esc;
