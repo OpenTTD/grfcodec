@@ -83,19 +83,11 @@ inforeader::inforeader(char *fn, int grfcontversion)
 	}
 }
 
-inforeader::~inforeader()
-{
-	delete imgfile;
-}
-
 void inforeader::PrepareReal(const SpriteInfo&info){
 	int oldy=inf.ypos;
 	inf=info;
 	if ( inf.forcereopen || !imgfile || inf.name != imgname || oldy > inf.ypos) {
 		// new file
-
-		delete imgfile;
-
 		imgname = inf.name;
 		if (_interactive) {
 			printf("Loading %s\n", imgname.c_str());
@@ -121,14 +113,14 @@ void inforeader::PrepareReal(const SpriteInfo&info){
 	imgsize = (long) sx * (long) sy;
 }
 
-pcxread* inforeader::MakeReader()const{
+std::unique_ptr<pcxread> inforeader::MakeReader()const{
 #ifdef WITH_PNG
 	if(toupper(imgname[imgname.length()-1])=='X')//pcx
-		return new pcxread(new singlefile(imgname.c_str(), "rb", nullptr));
+		return std::make_unique<pcxread>(std::make_unique<singlefile>(imgname.c_str(), "rb", nullptr));
 	else //png
-		return new pngread(new singlefile(imgname.c_str(), "rb", nullptr));
+		return std::make_unique<pngread>(std::make_unique<singlefile>(imgname.c_str(), "rb", nullptr));
 #else
-	return new pcxread(new singlefile(imgname.c_str(), "rb", nullptr));
+	return std::make_unique<pcxread>(std::make_unique<singlefile>(imgname.c_str(), "rb", nullptr));
 #endif
 }
 

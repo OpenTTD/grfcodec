@@ -18,6 +18,7 @@
 *                                         *
 \*****************************************/
 
+#include <memory>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -101,7 +102,7 @@ class pcxfile {
 	virtual void filestart(bool)
 		{ fseek(curfile, sizeof(header), SEEK_SET); };
 
-	void setfile(multifile *mfile);
+	void setfile(std::unique_ptr<multifile> &&mfile);
 
 	void newfile(bool paletted, int sx);
 	void newheader(int sx);
@@ -190,7 +191,7 @@ public:
 
 	private:
 
-	multifile *mfile;
+	std::unique_ptr<multifile> mfile;
 
 	uint8_t last;
 	uint8_t run;

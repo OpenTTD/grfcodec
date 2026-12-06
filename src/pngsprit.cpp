@@ -10,7 +10,7 @@
 *                       *
 \***********************/
 
-pngwrite::pngwrite(multifile *mfile, bool paletted): pcxwrite(mfile), png(nullptr), info(nullptr)
+pngwrite::pngwrite(std::unique_ptr<multifile> &&mfile, bool paletted): pcxwrite(std::move(mfile)), png(nullptr), info(nullptr)
 {
 	this->paletted = paletted;
 	// Hopefully 8MiB should suffice
@@ -110,7 +110,7 @@ void pngwrite::encodebytes(const CommonPixel *buffer, int num)
 *                       *
 \***********************/
 
-pngread::pngread(singlefile *mfile): pcxread(mfile), png(nullptr), info(nullptr), line_buffer(nullptr), whole_image(nullptr)
+pngread::pngread(std::unique_ptr<singlefile> &&mfile): pcxread(std::move(mfile)), png(nullptr), info(nullptr), line_buffer(nullptr), whole_image(nullptr)
 {
 }
 

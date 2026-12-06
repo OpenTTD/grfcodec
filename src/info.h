@@ -14,7 +14,6 @@
 class inforeader {
 	public:
 	inforeader(char *nf, int grfcontversion);
-	~inforeader();
 	const Sprite&operator[](int x)const{return *(nfofile[x]);}
 	int size()const{return nfofile.size();}
 
@@ -26,7 +25,7 @@ class inforeader {
 	void PrepareReal(const SpriteInfo&info);
 	int getsprite(CommonPixel *sprite);
 
-	pcxread *imgfile;
+	std::unique_ptr<pcxread> imgfile;
 
 	protected:
 
@@ -34,7 +33,7 @@ class inforeader {
 	int *colourmap;
 	std::vector<std::unique_ptr<Sprite>> nfofile;
 private:
-	pcxread* MakeReader()const;
+	std::unique_ptr<pcxread> MakeReader()const;
 };
 
 struct Box {
