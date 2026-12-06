@@ -16,15 +16,17 @@
 *                                         *
 \*****************************************/
 
+#include <span>
 #include <stdlib.h>
 #include <map>
+#include <vector>
 
 #include "sprites.h"
 #include "grfcomm.h"
 
 int maxx = 0, maxy = 0, maxs = 0;
 
-static int decodetile(uint8_t *buffer, int sx, int sy, CommonPixel *imgbuffer, long tilesize, bool has_mask, bool rgba, int grfcontversion)
+static int decodetile(const uint8_t *buffer, uint sx, uint sy, std::vector<CommonPixel> &imgbuffer, size_t tilesize, bool has_mask, bool rgba, int grfcontversion)
 {
 	bool long_format = tilesize > 65535;
 	bool long_chunk  = grfcontversion == 2 && sx > 256;
@@ -32,8 +34,8 @@ static int decodetile(uint8_t *buffer, int sx, int sy, CommonPixel *imgbuffer, l
 
 	if (grfcontversion == 2 && tilesize <= sy * (long_format ? 4 : 2)) return -1;
 
-	for (int y=0; y<sy; y++) {
-		long offset;
+	for (uint y = 0; y < sy; ++y) {
+		size_t offset;
 		if (long_format) {
 			offset = y * sizeof(uint32_t);
 			offset = buffer[offset + 3] << 24 | buffer[offset + 2] << 16 | buffer[offset + 1] << 8 | buffer[offset + 0];
@@ -42,34 +44,37 @@ static int decodetile(uint8_t *buffer, int sx, int sy, CommonPixel *imgbuffer, l
 			offset = buffer[offset + 1] << 8 | buffer[offset + 0];
 		}
 
-		long x, islast, chunkstart=0, len, ofs;
+		bool islast;
+		size_t chunkstart = 0;
+		size_t len;
+		size_t ofs;
 		do {
 			if (long_chunk) {
 				if (grfcontversion == 2 && offset + 3 >= tilesize) return -1;
-				islast = buffer[offset + 1] & 0x80;
+				islast = (buffer[offset + 1] & 0x80) != 0;
 				len = (buffer[offset + 1] & 0x7f) << 8 | buffer[offset + 0];
 				ofs = buffer[offset + 3] << 8 | buffer[offset + 2];
 				offset += 4;
 			} else {
 				if (grfcontversion == 2 && offset + 1 >= tilesize) return -1;
-				islast = buffer[offset] & 0x80;
+				islast = (buffer[offset] & 0x80) != 0;
 				len = buffer[offset++] & 0x7f;
 				ofs = buffer[offset++];
 			}
 
 			// fill from beginning of last chunk to start
 			// of this one, with "background" colour
-			for (x=chunkstart; x<ofs; x++) {
-				imgbuffer->MakeTransparent();
-				imgbuffer++;
+			for (size_t x = chunkstart; x < ofs; ++x) {
+				imgbuffer.emplace_back();
 			}
 
 			// then copy the number of actual bytes
 			const uint8_t *obuffer = buffer + offset;
 			if (grfcontversion == 2 && offset + len > tilesize) return -1;
-			for (x=0; x<len; x++) {
-				obuffer = imgbuffer->Decode(obuffer, has_mask, rgba);
-				imgbuffer++;
+
+			for (size_t x = 0; x < len; ++x) {
+				CommonPixel &p = imgbuffer.emplace_back();
+				obuffer = p.Decode(obuffer, has_mask, rgba);
 			}
 			offset += obuffer - (buffer + offset);
 			chunkstart = ofs + len;
@@ -78,22 +83,21 @@ static int decodetile(uint8_t *buffer, int sx, int sy, CommonPixel *imgbuffer, l
 
 		// and fill from the end of the last chunk to the
 		// end of the line
-		for (x=chunkstart; x<sx; x++) {
-			imgbuffer->MakeTransparent();
-			imgbuffer++;
+		for (size_t x = chunkstart; x < sx; ++x) {
+			imgbuffer.emplace_back();
 		}
 	}
 
 	return 1;
 }
 
-static int decoderegular(const uint8_t *buffer, int sx, int sy, CommonPixel *imgbuffer, bool has_mask, bool rgba, int grfcontversion)
+static int decoderegular(const uint8_t *buffer, int sx, int sy, std::vector<CommonPixel> &imgbuffer, bool has_mask, bool rgba, int grfcontversion)
 {
 	buffer += SpriteInfo::Size(grfcontversion);
 	for (int y=0; y<sy; y++) {
 		for (int x=0; x<sx; x++) {
-			buffer = imgbuffer->Decode(buffer, has_mask, rgba);
-			imgbuffer++;
+			CommonPixel &p = imgbuffer.emplace_back();
+			buffer = p.Decode(buffer, has_mask, rgba);
 		}
 	}
 
@@ -228,13 +232,22 @@ void SpriteInfo::readfromfile(const char *action, int grfcontversion, FILE *grf,
 	this->yrel = readword(action, grf);
 }
 
-static void writesprite(bool first, spritestorage *image_writer, spriteinfowriter *info_writer, CommonPixel *image, SpriteInfo info)
+static void writesprite(bool first, spritestorage *image_writer, spriteinfowriter *info_writer, std::span<CommonPixel> image, SpriteInfo info, int spriteno)
 {
 	image_writer->setsize(info.xdim, info.ydim);
 	info_writer->addsprite(first, image_writer->filename(), image_writer->curspritex(), image_writer->curspritey(), info);
-	for (int y=0; y<info.ydim; y++) {
-		for (int x=0; x<info.xdim; x++)
-			image_writer->nextpixel(*image++);
+
+	/* Ensure the image size is correct for the dimensions. */
+	if (image.size() != static_cast<size_t>(info.xdim) * info.ydim) {
+		printf("\nError: unexpected image size %zu, expected %zu, for sprite %d\n", image.size(), static_cast<size_t>(info.xdim) * info.ydim, spriteno);
+		exit(2);
+	}
+
+	auto it = image.begin();
+	for (uint y = 0; y < info.ydim; ++y) {
+		for (uint x = 0; x < info.xdim; ++x) {
+			image_writer->nextpixel(*it++);
+		}
 		image_writer->newrow();
 	}
 	image_writer->spritedone(info.xdim, info.ydim);
@@ -248,7 +261,6 @@ int decodesprite(FILE *grf, spritestorage *imgpal, spritestorage *imgrgba, sprit
 	unsigned long size, datasize, inbufsize, outbufsize, startpos, returnpos = 0;
 	SpriteInfo info;
 	uint8_t *inbuffer, *outbuffer;
-	CommonPixel *imgbuffer;
 	int sx, sy;
 
 	if (!writer || !imgpal) {
@@ -337,9 +349,8 @@ int decodesprite(FILE *grf, spritestorage *imgpal, spritestorage *imgrgba, sprit
 
 		inbuffer = (uint8_t*) malloc(inbufsize);
 		outbuffer = (uint8_t*) malloc(outbufsize);
-		imgbuffer = (CommonPixel*) calloc(sx * sy, sizeof(CommonPixel));
-		if (!inbuffer || !outbuffer || !imgbuffer) {
-			printf("\nError allocating sprite buffer, want %ld for sprite %d\n", inbufsize + outbufsize + sx * sy, spriteno);
+		if (!inbuffer || !outbuffer) {
+			printf("\nError allocating sprite buffer, want %lu for sprite %d\n", inbufsize + outbufsize, spriteno);
 			exit(2);
 		}
 
@@ -369,6 +380,10 @@ int decodesprite(FILE *grf, spritestorage *imgpal, spritestorage *imgrgba, sprit
 		} while (result < 0);
 		datasize = result;
 
+		/* Reserve enough space to avoid reallocating when appending to the image buffer. */
+		std::vector<CommonPixel> imgbuffer;
+		imgbuffer.reserve(static_cast<size_t>(sx) * sy);
+
 		bool has_mask=info.depth==DEPTH_MASK||info.depth==DEPTH_8BPP;
 		bool rgba=info.depth==DEPTH_MASK||info.depth==DEPTH_32BPP;
 		if (HASTRANSPARENCY(info.info)) { // it's a tile
@@ -395,18 +410,18 @@ int decodesprite(FILE *grf, spritestorage *imgpal, spritestorage *imgrgba, sprit
 				printf("\nError: cannot decode 32bpp sprites to pcx\n");
 				exit(2);
 			}
-			writesprite(i == 0, imgrgba, writer, imgbuffer, info);
+			writesprite(i == 0, imgrgba, writer, imgbuffer, info, spriteno);
 		} else if (info.depth==DEPTH_MASK) {
 			if (imgrgba == NULL) {
 				printf("\nError: cannot decode 32bpp sprites to pcx\n");
 				exit(2);
 			}
 			info.depth=DEPTH_32BPP;
-			writesprite(i == 0, imgrgba, writer, imgbuffer, info);
+			writesprite(i == 0, imgrgba, writer, imgbuffer, info, spriteno);
 			info.depth=DEPTH_MASK;
-			writesprite(false, imgpal, writer, imgbuffer, info);
+			writesprite(false, imgpal, writer, imgbuffer, info, spriteno);
 		} else if (info.depth==DEPTH_8BPP) {
-			writesprite(i == 0, imgpal, writer, imgbuffer, info);
+			writesprite(i == 0, imgpal, writer, imgbuffer, info, spriteno);
 		} else {
 			printf("\nError unknown sprite depth %d\n", spriteno);
 			exit(2);
@@ -421,7 +436,6 @@ int decodesprite(FILE *grf, spritestorage *imgpal, spritestorage *imgrgba, sprit
 
 		free(inbuffer);
 		free(outbuffer);
-		free(imgbuffer);
 
 		if (returnpos == 0) {
 			returnpos = startpos + inbufsize;
