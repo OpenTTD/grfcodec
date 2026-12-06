@@ -79,7 +79,7 @@ jobs:
 
     - name: Setup vcpkg
       id: vcpkg
-      uses: OpenTTD/actions/setup-vcpkg@v7
+      uses: OpenTTD/actions/setup-vcpkg@v8
 
     - name: Prepare vcpkg
       run: |
@@ -125,7 +125,7 @@ jobs:
 
     - name: Setup vcpkg
       id: vcpkg
-      uses: OpenTTD/actions/setup-vcpkg@v7
+      uses: OpenTTD/actions/setup-vcpkg@v8
 
     - name: Prepare vcpkg
       shell: bash
