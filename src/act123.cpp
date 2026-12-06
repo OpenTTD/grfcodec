@@ -149,8 +149,7 @@ void Check2(PseudoSprite&data){
 	switch(nument1){
 	case 0x80:
 	case 0x83:
-	case 0x84:
-	{
+	case 0x84: {
 CHANGED_FEATURE(rand)
 		bool isRand=false;
 		unsigned int prevID=(unsigned)-1,rID,newfeature=(uint)-1;
@@ -191,10 +190,13 @@ CHANGED_FEATURE(rand)
 		}
 		return;
 	}
-	case 0x81:case 0x82:
-	case 0x85:case 0x86:
-	case 0x89:case 0x8A:
-	{
+
+	case 0x81:
+	case 0x82:
+	case 0x85:
+	case 0x86:
+	case 0x89:
+	case 0x8A: {
 #define Is60x(var) (((var)&0xE0)==0x60)
 CHANGED_FEATURE(var)
 		uint extract=1<<((nument1>>2)&3),off=4,var,param=0,shift,op=(uint)-1,newfeature=(uint)-1,
@@ -274,6 +276,7 @@ CHANGED_FEATURE(var)
 		}
 		return;
 	}
+
 	default:
 CHANGED_FEATURE(std)
 		if(nument1&0x80){
@@ -283,7 +286,7 @@ CHANGED_FEATURE(std)
 		switch(Get2Type(feature)){
 		case 0:
 		case 1:
-		case 2:{ // Standard format
+		case 2: { // Standard format
 			bool mismatch=false,no1=false;
 			uint nument2=data.ExtractByte(4);
 			if(CheckLength(length,2*(nument1+nument2)+5,BAD_LENGTH,VARS,NUMENT1,NUMENT2,VALS,nument1,nument2,
@@ -320,7 +323,9 @@ CHANGED_FEATURE(std)
 				else act1.use(j);
 			}
 			break;
-		}case 3:{ // House/Industry tile format
+		}
+
+		case 3: { // House/Industry tile format
 			uint ground=data.ExtractDword(4);
 			uint ground_flags=0;
 			uint off=8;
@@ -417,16 +422,20 @@ CHANGED_FEATURE(std)
 				}
 			}
 			break;
-		}case 4: // Industry format
+		}
+
+		case 4: // Industry format
 			switch(data.ExtractByte(3)){ // Callback version
 			case 0:
 				if(CheckLength(length,15,INVALID_LENGTH,TYPE,PROD2S,INDUSTRIES,ONE_OF,10,15))break;
 				if(data.ExtractWord(10)>32768)IssueMessage(WARNING1,EXCESSIVE_ADD,1);
 				if(data.ExtractWord(12)>32768)IssueMessage(WARNING1,EXCESSIVE_ADD,2);
 				break;
+
 			case 1:
 				CheckLength(length,10,INVALID_LENGTH,TYPE,PROD2S,INDUSTRIES,ONE_OF,10,15);
 				break;
+
 			default:
 				IssueMessage(ERROR,INVALID_VERSION,PROD2);
 			}

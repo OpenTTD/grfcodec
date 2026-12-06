@@ -89,14 +89,19 @@ std::string vIssueMessage(int minSan,RenumMessageId id,va_list& arg_ptr){
 	if(MessageMgr::Instance().GetMessageData(id).IsMakeComment() &&	GetState(DIFF)) return "";
 	RenumExtraTextId prefix = PREFIX_LINT_WARNING;
 	switch(minSan){
-		case-1:case-2:break;
+		case -1:
+		case -2:
+			break;
+
 		case 0:
 			prefix=PREFIX_UNPARSEABLE;
 			break;
+
 		case FATAL:
 		case ERROR:
 			prefix=minSan==FATAL?PREFIX_LINT_FATAL:PREFIX_LINT_ERROR;
 			/* FALLTHROUGH */
+
 		case WARNING1:
 		case WARNING2:
 		case WARNING3:
@@ -105,6 +110,7 @@ std::string vIssueMessage(int minSan,RenumMessageId id,va_list& arg_ptr){
 				IssueMessage(0,(RenumMessageId)(CONSOLE_LINT_WARNING-(minSan<WARNING1?WARNING1-minSan:0)),
 					_spritenum,minSan-ERROR);
 			break;
+
 		DEFAULT(minSan)
 	}
 	if(MessageMgr::Instance().GetMessageData(id).IsMakeComment()){
@@ -130,16 +136,19 @@ std::string myvsprintf(const char*fmt,va_list&arg_ptr){
 			if(isdigit(fmt[++i]))i+=(int)itoa(pad=atoi(fmt+i)).length();
 			else pad=0;
 			switch(fmt[i]){
-			case'c':
+			case 'c':
 				ret+=(char)va_arg(arg_ptr,int);
 				break;
-			case'd':
+
+			case 'd':
 				ret+=itoa(va_arg(arg_ptr,int),10,pad);
 				break;
-			case't': // If an EXTRA cannot be used (eg for __FILE__), use %t, not %s.
+
+			case 't': // If an EXTRA cannot be used (eg for __FILE__), use %t, not %s.
 				ret+=(char*)va_arg(arg_ptr,char*);
 				break;
-			case's':{
+
+			case 's': {
 				int x=(int)va_arg(arg_ptr,int);
 				if(x>=__LAST_EXTRA){
 #if defined DEBUG || defined _DEBUG
@@ -153,7 +162,9 @@ std::string myvsprintf(const char*fmt,va_list&arg_ptr){
 				if(x!=-1)
 					ret += MessageMgr::Instance().GetExtraText((RenumExtraTextId)x);
 				break;
-			}case'S':{
+			}
+
+			case 'S': {
 				int x=(int)va_arg(arg_ptr,int);
 				if(x>=__LAST_EXTRA){
 #if defined DEBUG || defined _DEBUG
@@ -167,7 +178,9 @@ std::string myvsprintf(const char*fmt,va_list&arg_ptr){
 				if(x!=-1)
 					ret+=myvsprintf(MessageMgr::Instance().GetExtraText((RenumExtraTextId)x).c_str(),arg_ptr);
 				break;
-			}case'x':{
+			}
+
+			case 'x': {
 				uint val=va_arg(arg_ptr,int);
 				if(pad&&!(pad&1)){
 					while(pad||val){
@@ -179,20 +192,27 @@ std::string myvsprintf(const char*fmt,va_list&arg_ptr){
 				}
 				ret+=itoa(val,16);
 				break;
-			}case'L':{
+			}
+
+			case 'L': {
 				uint langID=va_arg(arg_ptr,int);
 				ret+=mysprintf(GetLangName(langID).c_str(),langID);
 				break;
-			}case'K':
+			}
+
+			case 'K':
 				ret+=STACK[va_arg(arg_ptr,int)];//_msgArrays[STACK].array[va_arg(arg_ptr,int)];
 				break;
-			/*case'Y':{
+
+			/*case 'Y': {
 				uint array=va_arg(arg_ptr,uint),offset=va_arg(arg_ptr,uint);
 				VERIFY(array>=INVALID_MSG_ARRAY,vIssueMessage,array);
 				if(offset>=_msgArrays[array].length)offset=_msgArrays[array].length-1;
 				ret+=_msgArrays[array].array[offset];
 				break;
-			}*/default:
+			}*/
+
+			default:
 				ret+=fmt[i];
 			}
 		}

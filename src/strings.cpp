@@ -172,8 +172,7 @@ void Check13(PseudoSprite&data){
 		IssueMessage(WARNING1,SMASH_STACK_SPAN,offs,ch);\
 		perms|=CTRL_NO_STACK_CHECK;\
 	}\
-	stackoffs+=width;\
-	break;
+	stackoffs+=width;
 
 /* Checks the string starting at at offs using perms (bitmask of CTRL_* in
  * string.h) and stack (returned from MakeStack) to control messages.
@@ -272,9 +271,11 @@ int CheckString(PseudoSprite&data,uint&offs,int perms,bool include_00_safe,std::
 				switch(ch){
 				case 0x00:		// print qword currency
 					if(!include_00_safe)IssueMessage(WARNING1,EMBEDDED_00,offs);
+
 				case 0x01:		// print qword currency
 				case 0x02:		// ignore color code
 					break;
+
 				case 0x03:		// push WORD
 					stack = std::string(2,char(STACK_WORD)) + stack;
 					arg=data.ExtractEscapeWord(++offs);
@@ -282,9 +283,12 @@ int CheckString(PseudoSprite&data,uint&offs,int perms,bool include_00_safe,std::
 					++offs;
 					if(!(arg>>8)&&!include_00_safe)IssueMessage(WARNING1,EMBEDDED_00,offs);
 					break;
+
 				case 0x04:		// Delete BYTE characters
 					arg=data.ExtractQEscapeByte(++offs);
 					if(!arg&&!include_00_safe)IssueMessage(WARNING1,EMBEDDED_00,offs);
+					break;
+
 				case 0x06:		// print hex byte
 				case 0x07:		// ... word
 				case 0x08:		// ... dword
@@ -304,6 +308,7 @@ int CheckString(PseudoSprite&data,uint&offs,int perms,bool include_00_safe,std::
 				case 0x10:		// choice list value
 					if (choice_list == 0) IssueMessage(ERROR,NOT_IN_CHOICE_LIST,offs);
 					/* FALL THROUGH */
+
 				case 0x0E:		// set gender
 				case 0x0F:		// set case
 					if (_grfver < 7) IssueMessage(WARNING1, NEED_VERSION_7, _grfver);
@@ -329,6 +334,7 @@ int CheckString(PseudoSprite&data,uint&offs,int perms,bool include_00_safe,std::
 					arg = data.ExtractQEscapeByte(++offs);
 					if (!arg) IssueMessage(ERROR, EMBEDDED_00, offs);
 					/* FALL THROUGH */
+
 				case 0x14:		// begin case choice list
 					if (_grfver < 7) IssueMessage(WARNING1, NEED_VERSION_7, _grfver);
 					if (choice_list != 0) IssueMessage(ERROR, NESTED_CHOICE_LIST, offs);
@@ -343,22 +349,65 @@ int CheckString(PseudoSprite&data,uint&offs,int perms,bool include_00_safe,std::
 			if(~perms&CTRL_NO_STACK_CHECK){
 				//for Extended format codes (9A XX), "ch" is the XX
 				switch(ch){
-				case 0x7D:case 0x06:
+				case 0x7D:
+				case 0x06:
 					STACK_CHECK(STACK_BYTE,1)
-				case 0x82:case 0x83:
+					break;
+
+				case 0x82:
+				case 0x83:
 					STACK_CHECK(STACK_DATE,2)
-				case 0x7C:case 0x7E:case 0x84:case 0x85:case 0x87:case 0x07:case 0x0C:case 0x0D:case 0x18:case 0x19: case 0x1A:
+					break;
+
+				case 0x7C:
+				case 0x7E:
+				case 0x84:
+				case 0x85:
+				case 0x87:
+				case 0x07:
+				case 0x0C:
+				case 0x0D:
+				case 0x18:
+				case 0x19:
+				case 0x1A:
 					STACK_CHECK(STACK_WORD,2)
+					break;
+
 				case 0x80:
 					STACK_CHECK(STACK_TEXT,2)
-				case 0x7B:case 0x7F:case 0x08:case 0x16:case 0x17:case 0x1B:case 0x1C:case 0x1D:
+					break;
+
+				case 0x7B:
+				case 0x7F:
+				case 0x08:
+				case 0x16:
+				case 0x17:
+				case 0x1B:
+				case 0x1C:
+				case 0x1D:
 					STACK_CHECK(STACK_DWORD,4)
-				case 0x00:case 0x01:case 0x0B:
+					break;
+
+				case 0x00:
+				case 0x01:
+				case 0x0B:
 					STACK_CHECK(STACK_QWORD,8)
-				case 0x02:case 0x03:case 0x04:case 0x0E:case 0x0F:case 0x10:case 0x11:case 0x12:
-				case 0x13:case 0x14:case 0x15:
+					break;
+
+				case 0x02:
+				case 0x03:
+				case 0x04:
+				case 0x0E:
+				case 0x0F:
+				case 0x10:
+				case 0x11:
+				case 0x12:
+				case 0x13:
+				case 0x14:
+				case 0x15:
 					--ret; // These do not read from the stack.
 					break;
+
 				DEFAULT(ch)
 				}
 				++ret;

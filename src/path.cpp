@@ -91,7 +91,7 @@ int fnsplit(const char *pathP, char *driveP, char *dirP,
 	Wrk = 0;
 	for (; ; ) {
 		switch (*--pB) {
-		case '.'  :
+		case '.':
 			if (!Wrk && (*(pB+1) == '\0'))
 				Wrk = DotFound(pB);
 			if ((!Wrk) && ((Ret & EXTENSION) == 0)) {
@@ -100,11 +100,13 @@ int fnsplit(const char *pathP, char *driveP, char *dirP,
 				*pB = 0;
 			}
 			continue;
-		case ':'  :
+
+		case ':':
 			if (pB != &buf[2])
 				continue;
 			/* FALLTHROUGH */
-		case '\0' :
+
+		case '\0':
 			if (Wrk) {
 				if (*++pB)
 					Ret |= DIRECTORY;
@@ -113,8 +115,9 @@ int fnsplit(const char *pathP, char *driveP, char *dirP,
 				break;
 			}
 			/* FALLTHROUGH */
-		case '/'  :
-		case '\\' :
+
+		case '/':
+		case '\\':
 			if (!Wrk) {
 				Wrk++;
 				if (*++pB)
@@ -125,12 +128,14 @@ int fnsplit(const char *pathP, char *driveP, char *dirP,
 					break;
 			}
 			continue;
-		case '*'  :
-		case '?'  :
+
+		case '*':
+		case '?':
 			if (!Wrk)
 				Ret |= WILDCARDS;
 			/* FALLTHROUGH */
-                default :
+
+		default:
 			continue;
 		}
 		break;

@@ -40,9 +40,6 @@
 #include"sanity_defines.h"
 #include"data.h"
 
-#define CASE(_case,_return)\
-	case _case:return _commandState._return;
-
 struct commandData{
 	const char*name;
 	int value;
@@ -131,16 +128,17 @@ bool CLCommand(int command){
 	bool locked=_commandState.locked;
 	_commandState.locked=false;
 	switch(command){
-	case'd':parse_comment("//@@DIFF");break;
-	case'L':parse_comment("//@@LET "+std::string(optarg));break;
-	case'l':parse_comment("//@@LINT "+GetOnOffString(optarg));break;
-	case'r':parse_comment("//@@REALSPRITES "+std::string(optarg));break;
-	case'b':parse_comment("//@@BEAUTIFY "+GetOnOffString(optarg));break;
-	case'p':_commandState.remove_messages=false;break;
-	case'e':parse_comment("//@@EXTENTIONS "+GetOnOffString(optarg));break;
-	case'o':parse_comment("//@@USEOLDSPRITENUMS "+GetOnOffString(optarg));break;
-	case 256:locked=true;break;
-	case'w':case'W':{
+	case 'd': parse_comment("//@@DIFF"); break;
+	case 'L': parse_comment("//@@LET "+std::string(optarg)); break;
+	case 'l': parse_comment("//@@LINT "+GetOnOffString(optarg)); break;
+	case 'r': parse_comment("//@@REALSPRITES "+std::string(optarg)); break;
+	case 'b': parse_comment("//@@BEAUTIFY "+GetOnOffString(optarg)); break;
+	case 'p': _commandState.remove_messages=false; break;
+	case 'e': parse_comment("//@@EXTENTIONS "+GetOnOffString(optarg)); break;
+	case 'o': parse_comment("//@@USEOLDSPRITENUMS "+GetOnOffString(optarg)); break;
+	case 256: locked = true; break;
+	case 'w':
+	case 'W': {
 		std::string s(optarg);
 		if (s.find_first_not_of("0123456789,") != NPOS) return false;
 		std::string::size_type loc;
@@ -153,7 +151,8 @@ bool CLCommand(int command){
 			arg.ignore();
 		}
 		break;
-	}DEFAULT(command)
+	}
+	DEFAULT(command)
 	}
 	_commandState.locked=locked;
 	_CLstate=_commandState;
@@ -179,9 +178,11 @@ bool parse_comment(const std::string&line){
 	case REMOVEMESSAGES:
 		_commandState.remove_messages=true;
 		break;
+
 	case PRESERVEMESSAGES:
 		_commandState.remove_messages=false;
 		break;
+
 	case LINT:
 		if(commandstream>>command_part){
 			if(GetState(LINT)!=OFF){
@@ -191,7 +192,8 @@ bool parse_comment(const std::string&line){
 			break;
 		}
 		return true;
-	case USEID2:{
+
+	case USEID2: {
 		int feature;
 		commandstream>>std::setbase(16)>>feature>>id;
 		if(!commandstream)
@@ -205,16 +207,20 @@ bool parse_comment(const std::string&line){
 		}
 		sanity_use_id(id);
 		return true;
-	}case USESET:
+	}
+
+	case USESET:
 		commandstream>>std::setbase(16)>>id;
 		sanity_use_set(id);
 		return true;
+
 	case DIFF:
 		_commandState.diff=_commandState.remove_messages=true;
 		_commandState.sanity_messages=OFF;
 		if(_commandState.locked)_commandState=_CLstate;
 		return false;
-	case WARNING:{
+
+	case WARNING: {
 		commandstream>>command_part;
 		int num=0,state=find_command(command_part,warn);
 		commandstream>>num;
@@ -224,7 +230,9 @@ bool parse_comment(const std::string&line){
 		}
 		_commandState.warnstate[num] = state;
 		break;
-	}case VERSIONCHECK:{
+	}
+
+	case VERSIONCHECK: {
 		commandstream>>command_part;
 		int ver;
 		if(command_part.length()==8&&command_part.find_first_not_of(VALID_PSEUDO)==NPOS)
@@ -270,26 +278,35 @@ bool parse_comment(const std::string&line){
 		inject(mysprintf("0*0 09 8B 04 04 %8x 00"/* %t!! MOVE ME AFTER THE ACTION 8 !!"*/,ver,COMMENT_PREFIX));
 		//if(GetState(REMOVEMESSAGES))inject("//@@REMOVEMESSAGES NOPRESERVE");
 		return false;
-	}case LET:{
+	}
+
+	case LET: {
 		std::string var=ReadVar(commandstream);
 		if(var=="")return true;
 		if(eat_white(commandstream).peek()=='=')commandstream.ignore();
 		getline(eat_white(commandstream),command_part);
 		if(!_commandState.locked)SetVar(var,command_part);
 		return true;
-	}case REALSPRITES:
+	}
+
+	case REALSPRITES:
 		commandstream>>command_part;
 		switch(find_command(command_part,real)){
-		case RPNON:_commandState.real&=~1;break;
-		case RPNOFF:_commandState.real|=3;break;//Yes, 3. RPNOFF also sets COMMENTOFF.
-		case COMMENTON:_commandState.real&=~2;break;
-		case COMMENTOFF:_commandState.real|=2;break;
-		case-1:IssueMessage(0,COMMAND_INVALID_ARG,gen[REAL].name);return true;
+		case RPNON: _commandState.real &= ~1; break;
+		case RPNOFF: _commandState.real |= 3; break;//Yes, 3. RPNOFF also sets COMMENTOFF.
+		case COMMENTON: _commandState.real &= ~2; break;
+		case COMMENTOFF: _commandState.real |= 2; break;
+
+		case -1:
+			IssueMessage(0, COMMAND_INVALID_ARG, gen[REAL].name);
+			return true;
+
 		default:
 			INTERNAL_ERROR(command,find_command(command_part,real));
 		}
 		break;
-	case BEAUTIFY:{
+
+	case BEAUTIFY: {
 		commandstream>>command_part;
 		int val=find_command(command_part,beaut);
 		uint togglebit;
@@ -298,8 +315,14 @@ bool parse_comment(const std::string&line){
 		case -1:
 			IssueMessage(0,COMMAND_INVALID_ARG,gen[BEAUTIFY].name);
 			return true;
-		case OFF:_commandState.beautifier=false;break;
-		case ON:break;
+
+		case OFF:
+			_commandState.beautifier = false;
+			break;
+
+		case ON:
+			break;
+
 		case MAXLEN:
 			if(!(commandstream>>val)||val>255){
 				IssueMessage(0,COMMAND_INVALID_ARG,gen[BEAUTIFY].name);
@@ -308,16 +331,20 @@ bool parse_comment(const std::string&line){
 			}
 			_commandState.beauty=(_commandState.beauty&~0xFF)|val;
 			break;
+
 		case QUOTEHIGHASCII:
 			togglebit = 0x100;
 			goto dotoggle;
+
 		case QUOTEUTF8:
 			togglebit = 0x200;
 			goto dotoggle;
+
 		case HEXGRFID:
 			togglebit = 0x400;
 			goto dotoggle;
-		case LEADINGSPACE:{
+
+		case LEADINGSPACE: {
 			commandstream>>command_part;
 			uint lead[3]={0,0,0};
 			int count=sscanf(command_part.c_str(),"%u,%u,%u",lead,lead+1,lead+2);
@@ -334,7 +361,9 @@ bool parse_comment(const std::string&line){
 			}
 			_commandState.beauty=(_commandState.beauty&~0x7FFF0000)|((lead[0]-1)<<16)|((lead[1]-1)<<21)|((lead[2]-1)<<26);
 			break;
-		}case LINEBREAKS:{
+		}
+
+		case LINEBREAKS: {
 			uint breaks=4;
 			commandstream>>breaks;
 			if(breaks>3){
@@ -344,21 +373,28 @@ bool parse_comment(const std::string&line){
 			_commandState.beauty&=~0x1800;
 			_commandState.beauty|=((breaks+2)&3)<<11;
 			break;
-		}case CONVERTONLY:{
+		}
+
+		case CONVERTONLY: {
 			togglebit = 0x80000000;
 			goto dotoggle;
-		}case GETCOOKIE:
+		}
+
+		case GETCOOKIE:
 			inject(mysprintf("%t@@BEAUTIFY SETCOOKIE %d",COMMENT_PREFIX,_commandState.beauty));
 			return false;
+
 		case SETCOOKIE:
 			if(!(commandstream>>_commandState.beauty)){
 				IssueMessage(0,COMMAND_INVALID_ARG,gen[BEAUTIFY].name);
 				return true;
 			}
 			break;
+
 		case USEESCAPES:
 			togglebit = 0x2000;
 			goto dotoggle;
+
 		default:
 			INTERNAL_ERROR(command,find_command(command_part,beaut));
 dotoggle:
@@ -374,17 +410,21 @@ dotoggle:
 		commandstream>>command_part;
 		if(_commandState.locked)_commandState=_CLstate;
 		return find_command(command_part,preserve)!=NOPRESERVE;
-	}case CLEARACTION2:
+	}
+
+	case CLEARACTION2:
 		final123();
 		Init123();
 		AutoConsoleMessages();//final123 calls ManualConsoleMessages();
 		break;
+
 	case CLEARACTIONF:
 		finalF();
 		InitF();
 		AutoConsoleMessages();//finalF calls ManualConsoleMessages();
 		break;
-	case TESTID2:{
+
+	case TESTID2: {
 		int feature;
 		commandstream>>std::setbase(16)>>feature>>id;
 		if(!commandstream)
@@ -398,7 +438,9 @@ dotoggle:
 		}
 		sanity_test_id(id);
 		return true;
-	}case DEFINEID2:{
+	}
+
+	case DEFINEID2: {
 		int feature;
 		commandstream>>std::setbase(16)>>feature>>id;
 		if(!commandstream)
@@ -409,7 +451,9 @@ dotoggle:
 		}
 		sanity_define_id(feature,id);
 		return true;
-	}case LOCATEID2:{
+	}
+
+	case LOCATEID2: {
 		int feature;
 		commandstream>>std::setbase(16)>>feature>>id;
 		if(!commandstream)
@@ -425,7 +469,9 @@ dotoggle:
 		inject(mysprintf("//!!LOCATEID2 %2x %2x: %d",sanity_get_feature(id),id,sanity_locate_id(id)));
 		if(GetState(REMOVEMESSAGES))inject("//@@REMOVEMESSAGES NOPRESERVE");
 		break;
-	}case USEOLDSPRITENUMS:
+	}
+
+	case USEOLDSPRITENUMS:
 		commandstream>>command_part;
 		if(!commandstream)return true;
 		id=find_command(command_part,ext);
@@ -436,7 +482,7 @@ dotoggle:
 			return true;
 		}
 		break;
-	/*case VERBOSE:{
+	/*case VERBOSE: {
 		uint level;
 		if(!(commandstream>>level)||level>2){
 			IssueMessage(0,COMMAND_INVALID_ARG,gen[VERBOSE].name);
@@ -451,6 +497,7 @@ dotoggle:
 	case -1:
 		IssueMessage(0,COMMAND_UNKNOWN,command_part.c_str());
 		return true;
+
 	default:
 		INTERNAL_ERROR(find_command(command_part,gen),find_command(command_part,gen));
 	}
@@ -461,12 +508,12 @@ dotoggle:
 
 int GetState(enum gen type){
 	switch(type){
-		CASE(REMOVEMESSAGES,remove_messages);
-		CASE(LINT,sanity_messages);
-		CASE(DIFF,diff);
-		CASE(REALSPRITES,real);
-		CASE(BEAUTIFY,beautifier);
-		CASE(USEOLDSPRITENUMS,useoldnums);
+		case REMOVEMESSAGES: return _commandState.remove_messages;
+		case LINT: return _commandState.sanity_messages;
+		case DIFF: return _commandState.diff;
+		case REALSPRITES: return _commandState.real;
+		case BEAUTIFY: return _commandState.beautifier;
+		case USEOLDSPRITENUMS: return _commandState.useoldnums;
 //		CASE(VERBOSE,verbose);
 /* Add CASE(COMMAND,variable) macros for new comment commands here.
  * The order in this function should be the same as the order in command.h.*/
@@ -478,15 +525,14 @@ int GetState(enum gen type){
 uint GetState(enum beaut type,int arg){
 	const uint&beaut=_commandState.beauty;
 	switch(type){
-		case MAXLEN:return beaut&0xFF;
-		case LEADINGSPACE:
-			return(beaut>>(16+5*arg))&0x1F;
-		case QUOTEHIGHASCII:return beaut&0x100;
-		case QUOTEUTF8:return beaut&0x200;
-		case HEXGRFID:return beaut&0x400;
-		case LINEBREAKS:return(((beaut&0x1800)>>11)+2)&3;
-		case USEESCAPES:return beaut&0x2000;
-		case CONVERTONLY:return beaut&0x80000000;
+		case MAXLEN: return beaut & 0xFF;
+		case LEADINGSPACE: return (beaut >> (16 + 5 * arg)) & 0x1F;
+		case QUOTEHIGHASCII: return beaut & 0x100;
+		case QUOTEUTF8: return beaut & 0x200;
+		case HEXGRFID: return beaut & 0x400;
+		case LINEBREAKS: return (((beaut & 0x1800) >> 11) + 2) & 3;
+		case USEESCAPES: return beaut & 0x2000;
+		case CONVERTONLY: return beaut & 0x80000000;
 		DEFAULT(type);
 	}
 }
@@ -608,15 +654,15 @@ int DoCalc(std::istream&data,int&err){
 			nums.pop();
 			l=nums.top();
 			switch(ch){
-			case'+':nums.top()=l+r;break;
-			case'-':nums.top()=l-r;break;
-			case'*':nums.top()=l*r;break;
-			case'/':nums.top()=l/r;break;
-			case'%':nums.top()=l%r;break;
-			case'^':nums.top()=l^r;break;
-			case'&':nums.top()=l&r;break;
-			case'|':nums.top()=l|r;break;
-			case'<':
+			case '+': nums.top() = l + r; break;
+			case '-': nums.top() = l - r; break;
+			case '*': nums.top() = l * r; break;
+			case '/': nums.top() = l / r; break;
+			case '%': nums.top() = l % r; break;
+			case '^': nums.top() = l ^ r; break;
+			case '&': nums.top() = l & r; break;
+			case '|': nums.top() = l | r; break;
+			case '<':
 				if(data.get()=='<'){
 					nums.top()=l<<r;
 					break;
@@ -624,7 +670,7 @@ int DoCalc(std::istream&data,int&err){
 					IssueMessage(0,(RenumMessageId)(err=BAD_RPN),ch);
 					return 0;
 				}
-			case'>':
+			case '>':
 				if(data.get()=='>'){
 					nums.top()=l>>r;
 					break;

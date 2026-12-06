@@ -146,49 +146,66 @@ int __cdecl main(const int argc,char**argv){
 	while(argc>1){
 		if(opt!=EOF)opt=getopt_long(argc,argv,"ac:D::fhksv" "b:de:L:l:pr:o:w:W:",optlist,&longind);
 		switch(opt){
-		case 0:continue;
+		case 0:
+			continue;
+
 		case 257: /* --write-data */
 			for (int i = 0; i < FILES_MAX; i++) {
 				FILE *pFile = _myfopen((files)i, true);
 				fclose(pFile);
 			}
 			continue;
+
 		case 's':
 			_interactive = false;
 			continue;
+
 		case 'v':
 			IssueMessage(0,STARTUP);
 			return 0;
-		case'D':
+
+		case 'D':
 			if(optarg)datadir=optarg;
 			dosleep=false;
 			continue;
-		case'k':replace=0;continue;
-		case'c':
+
+		case 'k':
+			replace = 0;
+			continue;
+
+		case 'c':
 			switch(*optarg){
-			case'#':COMMENT_PREFIX="#";break;
-			case';':COMMENT_PREFIX=";";break;
-			case'/':COMMENT_PREFIX="//";
+				case '#': COMMENT_PREFIX = "#"; break;
+				case ';': COMMENT_PREFIX = ";"; break;
+				case '/': COMMENT_PREFIX = "//"; break;
 			}
 			continue;
-		case'h':
+
+		case 'h':
 			IssueMessage(0,STARTUP);
 			ShowHelp();
 			return 0;
-		case'f':_force=1;continue;
-		case'a':
+
+		case 'f':
+			_force=1;
+			continue;
+
+		case 'a':
 			_autocorrect++;
 			if(!GetState(BEAUTIFY)){
 				optarg=(char*)"convertonly+";
 				CLCommand('b');
 			}
 			continue;
+
 		case EOF:
 			if(optind==argc)doexit();
 			basename=argv[optind++];break;
+
 		case '?':
 			ShowHelp();
 			exit(1);
+
 		default:
 			if(!CLCommand(opt))
 				IssueMessage(0,BAD_CL_ARG,opt,optarg);

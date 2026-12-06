@@ -118,8 +118,10 @@ PseudoSprite::PseudoSprite(const std::string&sprite,int oldspritenum):
 	std::string white;
 	while(in){
 		switch(in.peek()){
-		case EOF:continue;
-		case'"':
+		case EOF:
+			continue;
+
+		case '"':
 			TrySetVersion(5);
 			in.ignore();
 			ProcessWhite();
@@ -132,13 +134,15 @@ PseudoSprite::PseudoSprite(const std::string&sprite,int oldspritenum):
 				if(ch=='"')break;
 				if(ch=='\\'&&TrySetVersion(7)){
 					switch(ch=(char)in.get()){
-					case'n':
+					case 'n':
 						ch='\r';//TTD uses Mac-style linefeeds (\r)
 						break;
-					case'"':
-					case'\\':
+
+					case '"':
+					case '\\':
 						break;
-					case'U':{
+
+					case 'U': {
 						uint x=ReadHex(in,4);
 						if(!in){
 							IssueMessage(0,INVALID_EXTENSION);
@@ -177,14 +181,15 @@ PseudoSprite::PseudoSprite(const std::string&sprite,int oldspritenum):
 				out.put(ch);
 			}
 			break;
-		case'\\':
+
+		case '\\':
 			if(TrySetVersion(7)){
 				ProcessWhite();
 				newline=false;
 				in.ignore();
 				uint x;
 				switch(in.get()){
-				case'b':
+				case 'b':
 					if(in.peek()=='*'){// \b*
 						x = ReadValue(in.ignore(), _BX_);
 						if(!in||x>0xFFFF)break;//invalid
@@ -202,19 +207,22 @@ PseudoSprite::PseudoSprite(const std::string&sprite,int oldspritenum):
 					out.put((char)x);
 					LinkBytes(1,out.str().length());
 					continue;
-				case'w':
+
+				case 'w':
 					x = ReadValue(in, _W_);
 					if(!in||x>0xFFFF)break;//invalid
 					out.write(itoa(x,256,2).c_str(),2);
 					LinkBytes(2,out.str().length());
 					continue;
-				case'd':
+
+				case 'd':
 					x = ReadValue(in, _D_);
 					if(!in)break;
 					out.write(itoa(x,256,4).c_str(),4);
 					LinkBytes(4,out.str().length());
 					continue;
-				default:{
+
+				default: {
 					in.unget();
 					std::string esc;
 					in>>esc;
@@ -232,6 +240,7 @@ PseudoSprite::PseudoSprite(const std::string&sprite,int oldspritenum):
 			}
 			//fall through to default when !GetState(EXTENSIONS)
 			/* FALLTHROUGH */
+
 		default:
 			if (is_comment(in)) {
 				std::string comment;
@@ -347,11 +356,14 @@ PseudoSprite&PseudoSprite::SetDate(uint i, uint num) {
 	switch(num){
 	case 1:
 		return SetEscape(i, false, mysprintf(" \\b%d", 1920+ExtractByte(i)), 1);
-	case 2:{
+
+	case 2: {
 		auto ymd = year_month_day(static_cast<local_days>(SINCE_1920) + static_cast<days>(ExtractWord(i)));
 		std::string formatted_date = mysprintf(" \\w%d/%u/%u", static_cast<int>(ymd.year()), static_cast<unsigned>(ymd.month()), static_cast<unsigned>(ymd.day()));
 		return SetEscape(i, false, formatted_date, 2);
-	} case 4: {
+	}
+
+	case 4: {
 		const int min = 511340,		// == PseudoSprite("\\d1400-1-1", 0).ExtractDword(0)
 			max = 3652424,			// == PseudoSprite("\\d9999-12-31", 0).ExtractDword(0)
 			base = 701265;			// == PseudoSprite("\\d1920-1-1", 0).ExtractDword(0)
@@ -377,8 +389,10 @@ PseudoSprite&PseudoSprite::SetBE(uint i, uint num) {
 	switch (num) {
 	case 2:
 		return SetEscape(i, false, mysprintf(" \\wx%x", ExtractWord(i)), 2);
+
 	case 3:
 		return SetEscape(i, false, mysprintf(" \\b*x%x", ExtractExtended(i)), ExtendedLen(i));
+
 	case 4:
 		return SetEscape(i, false, mysprintf(" \\dx%x", ExtractDword(i)), 4);
 	}
@@ -390,10 +404,13 @@ PseudoSprite&PseudoSprite::SetDec(uint i, uint num) {
 	switch (num) {
 	case 1:
 		return SetEscape(i, false, mysprintf(" \\b%d", ExtractByte(i)), 1);
+
 	case 2:
 		return SetEscape(i, false, mysprintf(" \\w%d", ExtractWord(i)), 2);
+
 	case 3:
 		return SetEscape(i, false, mysprintf(" \\b*%d", ExtractExtended(i)), ExtendedLen(i));
+
 	case 4:
 		return SetEscape(i, false, mysprintf(" \\d%d", ExtractDword(i)), 4);
 	}
