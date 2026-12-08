@@ -19,25 +19,25 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include<iostream>
-#include<string>
-#include<cassert>
-#include<cstdarg>
-#include<errno.h>
-#include<cstdlib>
-#include<set>
-#include<map>
+#include <iostream>
+#include <string>
+#include <cassert>
+#include <cstdarg>
+#include <errno.h>
+#include <cstdlib>
+#include <set>
+#include <map>
 
-#include"nforenum.h"
-#include"globals.h"
-#include"inlines.h"
-#include"command.h"
-#include"messages.h"
-#include"sanity.h"
-#include"sanity_defines.h"
-#include"data.h"
-#include"strings.h"
-#include"pseudo.h"
+#include "nforenum.h"
+#include "globals.h"
+#include "inlines.h"
+#include "command.h"
+#include "messages.h"
+#include "sanity.h"
+#include "sanity_defines.h"
+#include "data.h"
+#include "strings.h"
+#include "pseudo.h"
 
 bool _base_grf = false;
 

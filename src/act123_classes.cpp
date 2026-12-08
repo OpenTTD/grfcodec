@@ -19,19 +19,19 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include<string>
-#include<iostream>
-#include<cstdlib>
-#include<algorithm>
+#include <string>
+#include <iostream>
+#include <cstdlib>
+#include <algorithm>
 
 
-#include"inlines.h"
-#include"sanity_defines.h"
-#include"data.h"
-#include"rangedint.h"
-#include"pseudo.h"
-#include"messages.h"
-#include"command.h"
+#include "inlines.h"
+#include "sanity_defines.h"
+#include "data.h"
+#include "rangedint.h"
+#include "pseudo.h"
+#include "messages.h"
+#include "command.h"
 
 #if defined(min)||defined(max)
 #error min and max must be implemented as functions

@@ -19,30 +19,30 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include<string>
+#include <string>
 #ifdef _MSC_VER
 #pragma warning(disable:4702)//unreachable code
-#include<vector>
+#include <vector>
 #pragma warning(default:4702)
 #else
-#include<vector>
+#include <vector>
 #endif
-#include<cassert>
-#include<errno.h>
-#include<cstdlib>
-#include<map>
-#include<set>
+#include <cassert>
+#include <errno.h>
+#include <cstdlib>
+#include <map>
+#include <set>
 
 
-#include"nforenum.h"
-#include"inlines.h"
-#include"messages.h"
-#include"sanity_defines.h"
-#include"data.h"
-#include"pseudo.h"
-#include"command.h"
-#include"rangedint.h"
-#include"act123.h"
+#include "nforenum.h"
+#include "inlines.h"
+#include "messages.h"
+#include "sanity_defines.h"
+#include "data.h"
+#include "pseudo.h"
+#include "command.h"
+#include "rangedint.h"
+#include "act123.h"
 
 /*Data Format:
 bits   indicate width:

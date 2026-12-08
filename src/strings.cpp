@@ -19,22 +19,22 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include<cstdio>
-#include<string>
-#include<cerrno>
-#include<cstdlib>
-#include<cstdarg>
+#include <cstdio>
+#include <string>
+#include <cerrno>
+#include <cstdlib>
+#include <cstdarg>
 
 
-#include"nforenum.h"
-#include"inlines.h"
-#include"sanity_defines.h"
-#include"pseudo.h"
-#include"strings.h"
-#include"data.h"
-#include"utf8.h"
-#include"messages.h"
-#include"command.h"
+#include "nforenum.h"
+#include "inlines.h"
+#include "sanity_defines.h"
+#include "pseudo.h"
+#include "strings.h"
+#include "data.h"
+#include "utf8.h"
+#include "messages.h"
+#include "command.h"
 
 class check4 : public Singleton<check4> {
 public:

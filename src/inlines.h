@@ -23,14 +23,14 @@
 #ifndef _RENUM_INLINES_H_INCLUDED_
 #define _RENUM_INLINES_H_INCLUDED_
 
-#include<iostream>
-#include<cstdarg>
-#include<cassert>
-#include<cstring>
-#include<climits>
+#include <iostream>
+#include <cstdarg>
+#include <cassert>
+#include <cstring>
+#include <climits>
 
-#include"globals.h"
-#include"nforenum.h"
+#include "globals.h"
+#include "nforenum.h"
 
 inline std::string safetostring(const char*ptr){return ptr?ptr:"";}
 

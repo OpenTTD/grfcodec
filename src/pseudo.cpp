@@ -19,22 +19,22 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include<algorithm>
-#include<sstream>
-#include<iostream>
-#include<iomanip>
-#include<chrono>
-#include<cstdarg>
-#include<cstdio>
+#include <algorithm>
+#include <sstream>
+#include <iostream>
+#include <iomanip>
+#include <chrono>
+#include <cstdarg>
+#include <cstdio>
 
-#include"nforenum.h"
-#include"mapescapes.h"
-#include"pseudo.h"
-#include"globals.h"
-#include"messages.h"
-#include"inlines.h"
-#include"command.h"
-#include"utf8.h"
+#include "nforenum.h"
+#include "mapescapes.h"
+#include "pseudo.h"
+#include "globals.h"
+#include "messages.h"
+#include "inlines.h"
+#include "command.h"
+#include "utf8.h"
 extern int NFOversion;
 
 bool TrySetVersion(int);

@@ -23,7 +23,7 @@
 #ifndef _RENUM_MESSAGES_H_INCLUDED_
 #define _RENUM_MESSAGES_H_INCLUDED_
 
-#include<cstdarg>
+#include <cstdarg>
 
 // Message properties
 #define MAKE_COMMENT 1 //Indicates that the message should be prefixed with "//!!"

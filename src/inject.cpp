@@ -19,14 +19,14 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include<queue>
-#include<istream>
-#include<string>
-#include<cassert>
+#include <queue>
+#include <istream>
+#include <string>
+#include <cassert>
 
 
-#include"globals.h"
-#include"inject.h"
+#include "globals.h"
+#include "inject.h"
 
 static std::queue<std::string>_injected;
 static const std::istream*_into;

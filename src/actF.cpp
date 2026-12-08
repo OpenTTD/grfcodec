@@ -19,19 +19,19 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include<string>
-#include<cassert>
-#include<sstream>
-#include<set>
-#include<map>
+#include <string>
+#include <cassert>
+#include <sstream>
+#include <set>
+#include <map>
 
 
-#include"nforenum.h"
-#include"inlines.h"
-#include"pseudo.h"
-#include"messages.h"
-#include"strings.h"
-#include"command.h"
+#include "nforenum.h"
+#include "inlines.h"
+#include "pseudo.h"
+#include "messages.h"
+#include "strings.h"
+#include "command.h"
 
 class IDarray{
 public:

@@ -26,8 +26,8 @@
 #include <istream>
 #include <vector>
 
-#include"typesize.h"
-#include"sprites.h"
+#include "typesize.h"
+#include "sprites.h"
 
 typedef unsigned short ushort;
 

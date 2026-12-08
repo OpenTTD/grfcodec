@@ -19,19 +19,19 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include<string>
-#include<cassert>
-#include<fstream>
-#include<errno.h>
+#include <string>
+#include <cassert>
+#include <fstream>
+#include <errno.h>
 
 
-#include"nforenum.h"
-#include"inlines.h"
-#include"messages.h"
-#include"sanity_defines.h"
-#include"data.h"
-#include"pseudo.h"
-#include"command.h"
+#include "nforenum.h"
+#include "inlines.h"
+#include "messages.h"
+#include "sanity_defines.h"
+#include "data.h"
+#include "pseudo.h"
+#include "command.h"
 
 class Vars : public Singleton<Vars> {
 public:

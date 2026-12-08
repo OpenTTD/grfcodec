@@ -20,29 +20,29 @@
  */
 
 #ifdef _WIN32
-#include"win32.h"
+#include "win32.h"
 #endif
 
-#include<cstdio>
-#include<cstdlib>
-#include<cassert>
-#include<string>
-#include<sys/stat.h>
-#include<cstdarg>
-#include<errno.h>
+#include <cstdio>
+#include <cstdlib>
+#include <cassert>
+#include <string>
+#include <sys/stat.h>
+#include <cstdarg>
+#include <errno.h>
 #ifndef _WIN32
-#   include<unistd.h>
+#   include <unistd.h>
 #endif
 
 
-#include"nforenum.h"
-#include"inlines.h"
-#include"globals.h"
-#include"data.h"
-#include"messages.h"
-#include"win32.h"
-#include"sanity_defines.h"
-#include"strings.h"
+#include "nforenum.h"
+#include "inlines.h"
+#include "globals.h"
+#include "data.h"
+#include "messages.h"
+#include "win32.h"
+#include "sanity_defines.h"
+#include "strings.h"
 
 //Let's dump the data files into the source code. That sounds like fun, right?
 
