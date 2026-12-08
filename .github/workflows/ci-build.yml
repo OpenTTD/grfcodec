@@ -159,3 +159,18 @@ jobs:
         echo "::group::Build"
         cmake --build .
         echo "::endgroup::"
+
+  check_annotations:
+    name: Check Annotations
+    needs:
+    - linux
+    - macos
+    - windows
+
+    if: always() && github.event_name == 'pull_request'
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Check annotations
+      uses: OpenTTD/actions/annotation-check@v8
