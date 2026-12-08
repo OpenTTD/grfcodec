@@ -55,7 +55,7 @@ private:
 
 features::features(){
 	FILE*pFile=myfopen(feat);
-	data.resize(GetCheckByte(feat));
+	data.resize(GetCheckByte(feat) + 1); // +1 as data file contains the maximum feature, not the number of features.
 	for (featdat &f : data) f.validbits = (uchar)GetCheckByte(feat);
 	for (featdat &f : data) f.act2type = (uchar)GetCheckByte(feat);
 	fclose(pFile);
@@ -76,7 +76,7 @@ uchar Get2Type(uint feat){
 	return features::Instance().data[feat].act2type;
 }
 
-uint MaxFeature() { return static_cast<uint>(features::Instance().data.size()); }
+uint MaxFeature() { return static_cast<uint>(features::Instance().data.size() - 1); }
 
 #define MAX_TTD_SPRITE 4894
 
