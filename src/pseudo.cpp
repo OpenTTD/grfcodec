@@ -49,19 +49,19 @@ using namespace std::chrono;
 constexpr year_month_day SINCE_1920{year(1920), month(1), day(1)};
 
 uint PseudoSprite::Byte::val() const {
-	return this->p->ExtractByte(this->read_len(this->offs));
+	return this->p->ExtractByte(this->offs);
 }
 
 uint PseudoSprite::Word::val() const {
-	return this->p->ExtractWord(this->read_len(this->offs));
+	return this->p->ExtractWord(this->offs);
 }
 
 uint PseudoSprite::ExtByte::val() const {
-	return this->p->ExtractExtended(this->read_len(this->offs));
+	return this->p->ExtractExtended(this->offs);
 }
 
 uint PseudoSprite::Dword::val() const {
-	return this->p->ExtractDword(this->read_len(this->offs));
+	return this->p->ExtractDword(this->offs);
 }
 
 uint PseudoSprite::BaseSeqAccess::loc() const {
