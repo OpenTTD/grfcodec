@@ -45,28 +45,4 @@ private:
 	bool m_overflow;
 };
 
-class RangedInt{
-public:
-	//RangedUint();
-	explicit RangedInt(const RangedUint&);
-	explicit RangedInt(int max);
-	RangedInt(int min,int max);
-	RangedInt(int val,int min,int max);
-
-	operator int()const;
-	const RangedInt&operator+=(int);
-	const RangedInt&operator-=(int);
-	const RangedInt&operator/=(int);
-	const RangedInt&operator=(int);
-
-	//SetRange(uint min,uint max);
-
-	bool LastOpOverflow()const{return m_overflow;}
-
-private:
-	RangedInt(const RangedInt&);
-	int m_min,m_max,m_val;
-	bool m_overflow;
-};
-
 #endif//_RENUM_RANGEDINT_H_INCLUDED_
