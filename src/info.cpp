@@ -99,8 +99,8 @@ void inforeader::PrepareReal(const SpriteInfo&info){
 			exit(2);
 		}
 
-		if (colourmap)
-			imgfile->installreadmap(colourmap);
+		if (colourmap != nullptr)
+			imgfile->installreadmap(*colourmap);
 
 		imgfile->startimage(inf.depth!=DEPTH_32BPP, 0, 0, 0, 0);
 	}
@@ -130,9 +130,9 @@ int inforeader::getsprite(CommonPixel *sprite)
 	return 1;
 }
 
-void inforeader::installmap(int *map)
+void inforeader::installmap(const ColourMap &map)
 {
-	colourmap = map;
+	colourmap = &map;
 }
 
 extern int _useexts;

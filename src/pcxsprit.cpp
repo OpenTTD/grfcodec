@@ -217,7 +217,7 @@ void pcxwrite::spritedone(int sx, int sy){
 	if (!maybeGlyph)
 		for(int cx=0, x=subofsx(cx,0);cx<sx;cx++,x++)
 			for(int cy=0, y=subofsy(cy,0);cy<sy;cy++,y++)
-				band[y][x].m = putcolourmap[band[y][x].m];
+				band[y][x].m = (*putcolourmap)[band[y][x].m];
 }
 
 void pcxwrite::writeheader()
