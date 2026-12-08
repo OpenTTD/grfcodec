@@ -33,19 +33,19 @@ Version 6: Add binary includes
 Version 7: Add backslash escapes
 */
 
-#include<chrono>
-#include<cstring>
-#include<climits>
-#include<iostream>
-#include<string>
-#include<sstream>
-#include<iomanip>
-#include<cstdio>
-#include<memory>
+#include <chrono>
+#include <cstring>
+#include <climits>
+#include <iostream>
+#include <string>
+#include <sstream>
+#include <iomanip>
+#include <cstdio>
+#include <memory>
 
-#include"mapescapes.h"
-#include"nfosprite.h"
-#include"inlines.h"
+#include "mapescapes.h"
+#include "nfosprite.h"
+#include "inlines.h"
 
 using namespace std::chrono;
 constexpr year_month_day SINCE_1920{year(1920), month(1), day(1)};

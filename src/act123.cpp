@@ -19,22 +19,22 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include<string>
-#include<fstream>
-#include<cassert>
-#include<errno.h>
-#include<cstdlib>
-#include<map>
+#include <string>
+#include <fstream>
+#include <cassert>
+#include <errno.h>
+#include <cstdlib>
+#include <map>
 
 
-#include"inlines.h"
-#include"sanity_defines.h"
-#include"data.h"
-#include"rangedint.h"
-#include"pseudo.h"
-#include"act123.h"
-#include"command.h"
-#include"messages.h"
+#include "inlines.h"
+#include "sanity_defines.h"
+#include "data.h"
+#include "rangedint.h"
+#include "pseudo.h"
+#include "act123.h"
+#include "command.h"
+#include "messages.h"
 
 #define MAX_TTD_SPRITE 4894
 

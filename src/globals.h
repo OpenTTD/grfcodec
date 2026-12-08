@@ -22,8 +22,8 @@
 #ifndef _RENUM_GLOBALS_H_INCLUDED_
 #define _RENUM_GLOBALS_H_INCLUDED_
 
-#include<ostream>
-#include<string>
+#include <ostream>
+#include <string>
 
 // NFO header string
 #define NFO_HEADER(ver)\

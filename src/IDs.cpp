@@ -20,22 +20,22 @@
  */
 
 
-#include<set>
-#include<string>
-#include<cassert>
-#include<fstream>
-#include<errno.h>
-#include<cstdlib>
-#include<vector>
-#include<algorithm>
+#include <set>
+#include <string>
+#include <cassert>
+#include <fstream>
+#include <errno.h>
+#include <cstdlib>
+#include <vector>
+#include <algorithm>
 
 
-#include"nforenum.h"
-#include"inlines.h"
-#include"messages.h"
-#include"sanity_defines.h"
-#include"data.h"
-#include"command.h"
+#include "nforenum.h"
+#include "inlines.h"
+#include "messages.h"
+#include "sanity_defines.h"
+#include "data.h"
+#include "command.h"
 
 class IDs : public Singleton<IDs> {
 public:

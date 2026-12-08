@@ -19,26 +19,26 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include<iostream>
-#include<iomanip>
-#include<sstream>
-#include<string>
-#include<cassert>
-#include<stack>
-#include<map>
-#include<cstdlib>
-#include<getopt.h>
+#include <iostream>
+#include <iomanip>
+#include <sstream>
+#include <string>
+#include <cassert>
+#include <stack>
+#include <map>
+#include <cstdlib>
+#include <getopt.h>
 
 
-#include"globals.h"
-#include"nforenum.h"
-#include"command.h"
-#include"inlines.h"
-#include"sanity.h"
-#include"messages.h"
-#include"inject.h"
-#include"sanity_defines.h"
-#include"data.h"
+#include "globals.h"
+#include "nforenum.h"
+#include "command.h"
+#include "inlines.h"
+#include "sanity.h"
+#include "messages.h"
+#include "inject.h"
+#include "sanity_defines.h"
+#include "data.h"
 
 struct commandData{
 	const char*name;

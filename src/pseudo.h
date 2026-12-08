@@ -22,9 +22,9 @@
 #ifndef _RENUM_PSEUDO_H_INCLUDED_
 #define _RENUM_PSEUDO_H_INCLUDED_
 
-#include<string>
-#include<map>
-#include<vector>
+#include <string>
+#include <map>
+#include <vector>
 
 class PseudoSprite{
 public:

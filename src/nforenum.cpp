@@ -24,17 +24,17 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include<algorithm>
-#include<iostream>
-#include<string>
-#include<sstream>
-#include<iomanip>
-#include<fstream>
-#include<cerrno>
-#include<cassert>
-#include<cstdlib>
-#include<getopt.h>
-#include<set>
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <sstream>
+#include <iomanip>
+#include <fstream>
+#include <cerrno>
+#include <cassert>
+#include <cstdlib>
+#include <getopt.h>
+#include <set>
 
 #ifdef __MINGW32__
 	#include <io.h>
@@ -49,15 +49,15 @@
 #endif//_MSC_VER
 
 
-#include"getopt.h"
-#include"globals.h"
-#include"inlines.h"
-#include"sanity.h"
-#include"command.h"
-#include"messages.h"
-#include"inject.h"
-#include"pseudo.h"
-#include"help.h"
+#include "getopt.h"
+#include "globals.h"
+#include "inlines.h"
+#include "sanity.h"
+#include "command.h"
+#include "messages.h"
+#include "inject.h"
+#include "pseudo.h"
+#include "help.h"
 #ifdef _WIN32
 #   include "win32.h"
 #endif

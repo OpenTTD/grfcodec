@@ -19,17 +19,17 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include<string>
-#include<cassert>
-#include<algorithm>
+#include <string>
+#include <cassert>
+#include <algorithm>
 
 
-#include"nforenum.h"
-#include"inlines.h"
-#include"sanity.h"
-#include"messages.h"
-#include"pseudo.h"
-#include"command.h"
+#include "nforenum.h"
+#include "inlines.h"
+#include "sanity.h"
+#include "messages.h"
+#include "pseudo.h"
+#include "command.h"
 
 uint Check6(PseudoSprite&data){
 	assert(data.ExtractByte(0)==0x06);

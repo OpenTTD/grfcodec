@@ -20,11 +20,11 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include<cstdarg>
-#include<string>
-#include<cassert>
-#include<cstdlib>
-//#include<sstream>
+#include <cstdarg>
+#include <string>
+#include <cassert>
+#include <cstdlib>
+//#include <sstream>
 
 
 // The prefered method for generating version.h for Visual Studio is to
@@ -34,17 +34,17 @@
 // #define YEARS "2004-2006"
 // where <revision> is the current revision of the nforenum source
 // Increment the 3.3.1 as necessary to agree with version.def
-#include"version.h"
-#include"nforenum.h"
-#include"inlines.h"
-#include"messages.h"
-#include"sanity_defines.h"
-#include"strings.h"
-#include"command.h"
+#include "version.h"
+#include "nforenum.h"
+#include "inlines.h"
+#include "messages.h"
+#include "sanity_defines.h"
+#include "strings.h"
+#include "command.h"
 #include "message_mgr.h"
 
 //#define MSG_ARRAYS_INCLUDE_TIMES 3
-//#include"msg_arrays.h"
+//#include "msg_arrays.h"
 
 static const char*STACK[]={nullptr,"byte","word","textID","dword","date"};
 
