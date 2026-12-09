@@ -257,27 +257,6 @@ void pcxfile::putpixel(int x, int y, CommonPixel colour)
 	band[subofsy(y, 1)][subofsx(x, 1)] = colour;
 }
 
-/*uint8_t pcxfile::getpixel(int x, int y)
-{
-	int sx = subofsx(x, 0);
-	int sy = subofsy(y, 0);
-	int colour;
-	if (sx < 0 || sy < 0)
-		colour = 255;
-	else
-		colour = band[sy][sx];
-	if (getcolourmap[colour] == -1) {
-		printf("Agh! Getting colour %d but it has no map!\n", colour);
-		exit(2);
-	}
-
-	return getcolourmap[colour];
-}*/
-
-void pcxfile::endsubimage()
-{
-}
-
 void pcxfile::newband()
 {
 	int i, y;
@@ -419,9 +398,6 @@ void pcxfile::decodebytes(CommonPixel buffer[], int num)
 
 void pcxfile::endencoding()
 {
-	//  if (codecing == 1)
-	//	encodebytes(last - 1);
-	//  run = 0;
 	codecing = 0;
 }
 
