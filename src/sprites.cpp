@@ -474,51 +474,6 @@ static long fakecompress(const uint8_t *in, long insize, uint8_t *out, long outs
 	return 1;
 }
 
-#ifdef OLDSTRATEGY
-// different compression strategies for identifying repetition
-static multitype strategy1(const uint8_t* data, unsigned int datasize, unsigned int datamax)
-{
-	int overlap;
-	multitype ret;
-	unsigned int ofs, foundofs = GREP_NOMATCH;
-
-	// can only find up to 11 bits back
-	if (datasize >= (1 << 11)) {
-		ofs = datasize - (1 << 11) + 1;
-		data+=ofs;
-		datasize-=ofs;
-	}
-	for (overlap=MAXOVERLAP;overlap >= MINOVERLAP;overlap--) {
-		// see if we can find a repetition of length overlap
-
-		// allow overlapping memory blocks?
-#if 0
-		foundofs = grepmem(data, datasize+overlap-1, data+datasize, overlap, 0);
-#else
-		foundofs = grepmem(data, datasize, data+datasize, overlap, 0);
-#endif
-
-		if (foundofs != GREP_NOMATCH) {		// found one
-			if (foundofs > datasize) {
-				foundofs = GREP_NOMATCH;	// not really
-				continue;
-			}
-			ofs = datasize - foundofs;
-			if (ofs + overlap > datasize)
-				overlap = datasize - ofs;
-			if (datasize + overlap > datamax)
-				overlap = datamax - datasize;
-			break;
-		}
-	}
-
-	ret.u16[0] = ofs;
-	ret.u8[2] = overlap;
-	ret.u8[3] = (foundofs != GREP_NOMATCH) && (overlap >= MINOVERLAP);
-	return ret;
-}
-#endif
-
 // use strategy from LZ77 algorithm
 //
 // data is the beginning of the sprite data
@@ -603,7 +558,6 @@ static long realcompress(const uint8_t *in, long insize, uint8_t *out, long outs
 		int overlap;
 		int ofsh,ofsl;
 
-		//	chunk = strategy1(in, inpos, insize);
 		chunk = strategy2(in, inpos, insize);
 
 		if (chunk.u8[3]) {		//  Yay! Found one!
