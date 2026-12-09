@@ -116,12 +116,10 @@ public:
 	void installwritemap(const ColourMap &map);
 
 	void putpixel(int x, int y, CommonPixel colour);
-	//uint8_t getpixel(int x, int y);
 	int  subimagex()
 		{ return subx + dx; }
 	int  subimagey()
 		{ return totaly + dy; }
-	void endsubimage();
 
 	const char *getdirectory() { return mfile->getdirectory(); };
 
@@ -164,7 +162,6 @@ public:
 
 	std::unique_ptr<multifile> mfile;
 
-	uint8_t last;
 	uint8_t run;
 };
 

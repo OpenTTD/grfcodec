@@ -23,7 +23,7 @@ class pcxwrite : public pcxfile, public spritestorage {
 	virtual const char *filename(){return pcxfile::filename();};
 	virtual void newrow() { newline(); };
 	virtual void nextpixel(CommonPixel colour) { streamputpixel(colour); };
-	virtual void spritedone() { endsubimage(); };
+	virtual void spritedone() {};
 	virtual void spritedone(int sx, int sy);
 
 
