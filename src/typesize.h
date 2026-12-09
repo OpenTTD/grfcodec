@@ -97,15 +97,6 @@ void checksizes()
 }
 #endif /* DOCHECK */
 
-union multitype {
-	uint32_t u32;
-	int32_t s32;
-	uint16_t u16[2];
-	int16_t s16[2];
-	uint8_t u8[4];
-	int8_t s8[4];
-};
-
 static constexpr uint16_t BE_SWAP16(uint16_t value)
 {
 	if constexpr (std::endian::native == std::endian::big) {

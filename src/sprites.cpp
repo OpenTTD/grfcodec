@@ -474,19 +474,20 @@ static long fakecompress(const uint8_t *in, long insize, uint8_t *out, long outs
 	return 1;
 }
 
+struct CompressionChunk {
+	uint16_t offset = 0;
+	uint8_t overlap = 0;
+	bool found = false;
+};
+
 // use strategy from LZ77 algorithm
 //
 // data is the beginning of the sprite data
 // datasize is how much has been processed so far, and can be used for
 //	the repetition finding
 // datamax is the entire size of the sprite data
-static multitype strategy2(const uint8_t* data, unsigned int datasize, unsigned int datamax)
+static CompressionChunk strategy2(const uint8_t* data, unsigned int datasize, unsigned int datamax)
 {
-	unsigned int overlap = 0, newoverlap, remain, minoverlap, maxoverlap;
-	multitype ret;
-	int foundofs = -1;
-	const uint8_t *found;
-
 	// can only find up to 11 bits back
 	if (datasize >= (1 << 11)) {
 		unsigned int ofs = datasize - (1 << 11) + 1;
@@ -495,51 +496,52 @@ static multitype strategy2(const uint8_t* data, unsigned int datasize, unsigned 
 		datamax-=ofs;
 	}
 
-	remain = datasize;
-	found = data-1;
-	maxoverlap = MAXOVERLAP;
+	const uint8_t *found = data - 1;
+	uint remain = datasize;
+	uint maxoverlap = MAXOVERLAP;
 
-	while (overlap < maxoverlap) {
+	CompressionChunk ret{};
+	while (ret.overlap < maxoverlap) {
 
 		// minoverlap is minimum overlap we need to find minus one
-		minoverlap = overlap;
-		if (minoverlap < MINOVERLAP-1)
-			minoverlap = MINOVERLAP-1;
+		uint minoverlap = ret.overlap;
+		if (minoverlap < MINOVERLAP - 1)
+			minoverlap = MINOVERLAP -1;
 
 		if (remain <= minoverlap)
-			break;		// don't have more data to find longer overlap
+			break; // don't have more data to find longer overlap
 
 		int i;
 		for (i=remain-minoverlap; i; i--)
-			if ( *(++found) == data[datasize])
+			if (*(++found) == data[datasize])
 				break;
 
 		if (!i)
 			break;
 
-		foundofs = (int) (found - data);
+		int foundofs = static_cast<int>(found - data);
 		remain = datasize - foundofs - 1;
 
 		maxoverlap = datasize - foundofs;
 		if (maxoverlap > MAXOVERLAP)
-			maxoverlap = MAXOVERLAP;		// can't store more anyway
+			maxoverlap = MAXOVERLAP; // can't store more anyway
 		if (maxoverlap > datamax - datasize)
-			maxoverlap = datamax - datasize;	// can't use more
+			maxoverlap = datamax - datasize; // can't use more
 
-		newoverlap = 1;
-		while ( (newoverlap < maxoverlap) && (found[newoverlap] == data[datasize+newoverlap]) )
+		uint newoverlap = 1;
+		while ((newoverlap < maxoverlap) && (found[newoverlap] == data[datasize+newoverlap]) )
 			newoverlap++;
 
 		if (newoverlap < MINOVERLAP)
 			continue;
 
-		if (newoverlap > overlap) {	// a longer chunk
-			ret.u16[0] = datasize - foundofs;
-			overlap = newoverlap;
+		if (newoverlap > ret.overlap) { // a longer chunk
+			ret.offset = datasize - foundofs;
+			ret.overlap = newoverlap;
 		}
 	}
-	ret.u8[2] = overlap;
-	ret.u8[3] = (overlap >= MINOVERLAP);
+
+	ret.found = (ret.overlap >= MINOVERLAP);
 	return ret;
 }
 
@@ -547,8 +549,7 @@ static long realcompress(const uint8_t *in, long insize, uint8_t *out, long outs
 {
 	long inpos = 0, outpos = 0;
 	uint8_t *lastcodepos = out;
-	multitype chunk;
-	memset(chunk.u8, 0, 4);
+	CompressionChunk chunk{};
 
 	out[outpos++] = 1;
 	out[outpos++] = in[inpos++];
@@ -560,18 +561,18 @@ static long realcompress(const uint8_t *in, long insize, uint8_t *out, long outs
 
 		chunk = strategy2(in, inpos, insize);
 
-		if (chunk.u8[3]) {		//  Yay! Found one!
-			if (!*lastcodepos)	// there's a zero length verbatim chunk -> delete it
+		if (chunk.found) { // Yay! Found one!
+			if (!*lastcodepos) // there's a zero length verbatim chunk -> delete it
 				outpos--;
 
-			ofsl = chunk.u16[0] & 0xff;
-			ofsh = chunk.u16[0] >> 8;
-			overlap = chunk.u8[2];
+			ofsl = chunk.offset & 0xff;
+			ofsh = chunk.offset >> 8;
+			overlap = chunk.overlap;
 
 			out[outpos++] = (-overlap << 3) | ofsh;
 			out[outpos++] = ofsl;
 
-			out[outpos] = 0;	// start new interim verbatim chunk
+			out[outpos] = 0; // start new interim verbatim chunk
 			if (*lastcodepos == 0x80)
 				*lastcodepos = 0;
 			lastcodepos = &(out[outpos++]);
@@ -601,7 +602,7 @@ static long realcompress(const uint8_t *in, long insize, uint8_t *out, long outs
 		printf("\nError: compressed %ld bytes too much: %ld not %ld!",
 			inpos - insize, inpos, insize);
 		printf("\nLast chunk was repetition=%d, len=%d, ofs=%d\n",
-			chunk.u8[3], chunk.u8[2], chunk.u16[0]);
+			chunk.found, chunk.overlap, chunk.offset);
 		exit(2);
 	}
 
