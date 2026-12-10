@@ -155,11 +155,8 @@ void Real::AddSprite(size_t sprite,int infover,const std::string&data){
 		}
 		if(isspace(data[loc+4]))break;
 	}
-	SpriteInfo inf;
-	if((inf.name=data.substr(0,loc+4))!=prevname){
-		prevy=0;
-		prevname=inf.name;
-	}
+	SpriteInfo inf{};
+	inf.name = data.substr(0, loc + 4);
 	const char*meta=data.c_str()+loc+5;
 	if(infover<3){
 		unsigned int intinf[8];
@@ -251,8 +248,6 @@ void Real::AddSprite(size_t sprite,int infover,const std::string&data){
 		inf.ypos++;	// bug, had an extra line at the top
 	if(inf.xpos<0)throw Sprite::unparseable("xpos is too small",sprite);
 	if(inf.ypos<0)throw Sprite::unparseable("ypos is too small",sprite);
-	inf.forcereopen=(inf.ypos<prevy);
-	prevy=inf.ypos;
 
 	if(inf.depth==DEPTH_MASK){
 		SpriteInfo parent=infs[infs.size()-1];
@@ -266,9 +261,6 @@ void Real::AddSprite(size_t sprite,int infover,const std::string&data){
 	}
 	infs.push_back(inf);
 }
-
-std::string Real::prevname;
-int Real::prevy=0;
 
 #define CHAR(x) (char(((ch>>((x)*6))&0x3F)|0x80))
 

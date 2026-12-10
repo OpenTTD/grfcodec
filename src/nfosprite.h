@@ -52,8 +52,6 @@ public:
 	std::vector<SpriteInfo> infs;
 private:
 	std::ostream&output(std::ostream&)const;
-	static std::string prevname;
-	static int prevy;
 };
 
 class Pseudo:public Sprite{

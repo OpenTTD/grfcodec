@@ -84,9 +84,8 @@ inforeader::inforeader(char *fn, int grfcontversion)
 }
 
 void inforeader::PrepareReal(const SpriteInfo&info){
-	int oldy=inf.ypos;
 	inf=info;
-	if ( inf.forcereopen || !imgfile || inf.name != imgname || oldy > inf.ypos) {
+	if (!imgfile || inf.name != imgname || inf.ypos < imgfile->gettotaly()) {
 		// new file
 		imgname = inf.name;
 		if (_interactive) {

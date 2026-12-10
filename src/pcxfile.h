@@ -121,6 +121,8 @@ public:
 	int  subimagey()
 		{ return totaly + dy; }
 
+	int gettotaly() const { return totaly; }
+
 	const char *getdirectory() { return mfile->getdirectory(); };
 
 	void be_swapheader(pcxheader& header);
