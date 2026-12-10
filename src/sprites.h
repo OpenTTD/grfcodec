@@ -60,7 +60,6 @@ struct SpriteInfo {
 
 	std::string name;
 	int xpos,ypos,imgsize;
-	bool forcereopen;
 
 	void writetobuffer(uint8_t *buffer, int grfcontversion) const;
 	void readfromfile(const char *action, int grfcontversion, FILE *grf, int spriteno);
