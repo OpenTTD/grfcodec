@@ -141,6 +141,7 @@ public:
 	class BaseSeqAccess {
 	public:
 		BaseSeqAccess() = default;
+		virtual ~BaseSeqAccess() = default;
 		virtual uint val() const = 0;
 		uint loc() const;
 		operator uint() const {

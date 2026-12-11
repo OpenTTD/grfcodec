@@ -37,7 +37,7 @@ protected:
 public:
 	virtual ~Sprite(){}
 	enum SpriteType{ST_REAL,ST_PSEUDO,ST_INCLUDE};
-	virtual SpriteType GetType()const =0;
+	virtual SpriteType GetType() const = 0;
 	class unparseable{//thrown by the constructors
 	public:
 		unparseable(std::string reason,size_t sprite);
@@ -48,7 +48,7 @@ public:
 class Real:public Sprite{
 public:
 	void AddSprite(size_t,int,const std::string&);
-	Sprite::SpriteType GetType()const{return ST_REAL;}
+	Sprite::SpriteType GetType() const override { return ST_REAL; }
 	std::vector<SpriteInfo> infs;
 private:
 	std::ostream&output(std::ostream&)const;
@@ -63,7 +63,7 @@ public:
 	uint8_t operator[](int offs)const{return packed[offs];}
 	uint size()const;
 
-	Sprite::SpriteType GetType()const{return ST_PSEUDO;}
+	Sprite::SpriteType GetType() const override { return ST_PSEUDO; }
 	const char*GetData()const{return packed.c_str();}
 
 	//static bool CanQuote(uint);
@@ -79,7 +79,7 @@ private:
 class Include:public Sprite{
 public:
 	Include(const std::string&);
-	Sprite::SpriteType GetType()const{return ST_INCLUDE;}
+	Sprite::SpriteType GetType() const override { return ST_INCLUDE; }
 	const char *GetName()const{return name.c_str();}
 private:
 	std::string name;

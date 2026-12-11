@@ -269,10 +269,10 @@ class spritefiles : public multifile {
 public:
 	spritefiles() { init(); }
 	spritefiles(const char *basename, const char *directory, bool rgba);
-	virtual FILE *curfile()  { return thecurfile; }
-	virtual FILE *nextfile();
-	virtual const char *filename() { return thecurfilename; }
-	virtual const char *getdirectory() { return directory; }
+	FILE *curfile() override { return thecurfile; }
+	FILE *nextfile() override;
+	const char *filename() override { return thecurfilename; }
+	const char *getdirectory() override { return directory; }
 private:
 	void init () {
 		thecurfile = nullptr;
@@ -471,7 +471,7 @@ static int encode(const char *file, const char *dir, int compress, const ColourM
 				fputc(0xff, grf);
 				cfwrite(action, sprite.GetData(),1,size,grf);
 				if(i == 0 && sprite.size() == 4){
-					int reported = *((int32_t*)sprite.GetData());
+					int reported = *(reinterpret_cast<const int32_t *>(sprite.GetData()));
 					reported = BE_SWAP32(reported) + 1;
 					if(reported != info.size() && !_quiet)
 						fprintf(stderr, "%s:1: Warning: Found %d %s sprites than sprite 0 reports.\n",
@@ -485,7 +485,7 @@ static int encode(const char *file, const char *dir, int compress, const ColourM
 			case Sprite::ST_REAL: { // real sprite, encode it
 				static const char *action = "writing real sprite";
 
-				const Real&sprite=(Real&)info[i];
+				const Real &sprite = static_cast<const Real &>(info[i]);
 				for (size_t j = 0; j < (grfcontversion == 1 ? 1 : sprite.infs.size()); j++) {
 					if (pass != grfcontversion) {
 						writespritesize(action, 4, grfcontversion, grf);

@@ -193,7 +193,7 @@ int __cdecl main(const int argc,char**argv){
 		case 'a':
 			_autocorrect++;
 			if(!GetState(BEAUTIFY)){
-				optarg=(char*)"convertonly+";
+				optarg = const_cast<char *>("convertonly+");
 				CLCommand('b');
 			}
 			continue;
