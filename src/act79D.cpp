@@ -21,6 +21,7 @@
 
 #include <string>
 #include <cassert>
+#include <cstdint>
 #include <fstream>
 #include <errno.h>
 
@@ -43,7 +44,7 @@ public:
 		if(len==4)len--;
 		return (data.at(v & 0x7F) & (1 << (len - 1))) != 0;
 	}
-	std::vector<uchar> data;
+	std::vector<uint8_t> data;
 	uint numvars;
 private:
 	Vars();

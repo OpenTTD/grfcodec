@@ -22,7 +22,10 @@
 #ifndef _RENUM_SANITY_DEFS_H_INCLUDED_
 #define _RENUM_SANITY_DEFS_H_INCLUDED_
 
+#include <cstdint>
+
 #include "message_mgr.h"
+
 namespace internal {
 	bool CheckLength(int,int,...);
 }
@@ -50,7 +53,7 @@ enum sanstate{UNKNOWN,FIND_PSEUDO,FIND_REAL,FIND_INCLUDE,FIND_RECOLOR,FIND_REAL_
 bool IsValidFeature(int actbits,uint feat);
 bool IsValid2Feature(uint feat);
 bool IsProp08Set(uint feat,uint id);
-uchar Get2Type(uint feat);
+uint8_t Get2Type(uint feat);
 uint MaxFeature();
 
 #endif//_RENUM_SANITY_DEFS_H_INCLUDED_
