@@ -23,7 +23,7 @@ class inforeader {
 	long imgsize;
 	int sx, sy;
 	SpriteInfo inf;
-	void PrepareReal(const SpriteInfo&info);
+	void PrepareReal(const SpriteInfo &info);
 	int getsprite(CommonPixel *sprite);
 
 	std::unique_ptr<pcxread> imgfile;
@@ -51,7 +51,7 @@ struct BoxData : Box {
 };
 
 struct BoxSprite : Box {
-	BoxSprite(bool first, const char *filename, int x, int y, SpriteInfo info) : Box(first ? issprite : isspriteextension), filename(strdup(filename)), x(x), y(y), info(info) {}
+	BoxSprite(bool first, const char *filename, int x, int y, const SpriteInfo &info) : Box(first ? issprite : isspriteextension), filename(strdup(filename)), x(x), y(y), info(info) {}
 	~BoxSprite() { free(filename); }
 	char *filename;
 	int x;
@@ -64,7 +64,7 @@ class infowriter : public spriteinfowriter {
 	infowriter(FILE *info, int useplaintext, const char *directory);
 
 	void flush();
-	void addsprite(bool first, const char *filename, int x, int y, SpriteInfo info) override;
+	void addsprite(bool first, const char *filename, int x, int y, const SpriteInfo &info) override;
 	void adddata(uint size, uint8_t *data) override;
 
 	void done(int count);
