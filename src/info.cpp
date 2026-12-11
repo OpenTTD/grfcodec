@@ -321,7 +321,7 @@ void infowriter::flush()
 	boxes.clear();
 }
 
-void infowriter::addsprite(bool first, const char *filename, int x, int y, SpriteInfo info)
+void infowriter::addsprite(bool first, const char *filename, int x, int y, const SpriteInfo &info)
 {
 	boxes.push_back(std::make_unique<BoxSprite>(first, filename, x, y, info));
 }

@@ -62,7 +62,7 @@ struct SpriteInfo {
 	int xpos,ypos,imgsize;
 	bool forcereopen;
 
-	void writetobuffer(uint8_t *buffer, int grfcontversion);
+	void writetobuffer(uint8_t *buffer, int grfcontversion) const;
 	void readfromfile(const char *action, int grfcontversion, FILE *grf, int spriteno);
 	static int Size(int grfcontversion) { return grfcontversion == 2 ? 10 : 8; }
 };
@@ -70,7 +70,7 @@ struct SpriteInfo {
 class spriteinfowriter {
 public:
 	virtual ~spriteinfowriter() = default;
-	virtual void addsprite(bool /* first */, const char * /* filename */, int /* y */, int /*x*/, SpriteInfo /*info*/) { };
+	virtual void addsprite(bool /* first */, const char * /* filename */, int /* y */, int /*x*/, const SpriteInfo & /*info*/) { };
 	virtual void adddata(uint /*size*/, uint8_t * /*data*/) { };
 };
 
@@ -94,9 +94,9 @@ extern int maxx, maxy, maxs;
 int decodesprite(FILE *grf, spritestorage *imgpal, spritestorage *imgrgba, spriteinfowriter *writer, int spriteno, int grfcontversion);
 
 long getlasttilesize();
-long encodetile(uint8_t **compressed_data, long *uncompressed_size, const CommonPixel *image, long imgsize, int sx, int sy, SpriteInfo inf, int docompress, int spriteno, bool has_mask, bool rgba, int grfcontversion);
-long encoderegular(uint8_t **compressed_data, const uint8_t *image, long imgsize, SpriteInfo inf, int docompress, int spriteno, int grfcontversion);
-void writesprite(FILE *grf, const uint8_t *compressed_data, int compressed_size, int uncompressed_size, SpriteInfo inf, int spriteno, int grfcontversion);
+long encodetile(uint8_t **compressed_data, long *uncompressed_size, const CommonPixel *image, long imgsize, int sx, int sy, const SpriteInfo &inf, int docompress, int spriteno, bool has_mask, bool rgba, int grfcontversion);
+long encoderegular(uint8_t **compressed_data, const uint8_t *image, long imgsize, const SpriteInfo &inf, int docompress, int spriteno, int grfcontversion);
+void writesprite(FILE *grf, const uint8_t *compressed_data, int compressed_size, int uncompressed_size, const SpriteInfo &inf, int spriteno, int grfcontversion);
 void writespritesize(const char *action, unsigned int spritesize, int grfcontversion, FILE *grf);
 void writeword(const char *action, unsigned int value, FILE *grf);
 void writedword(const char *action, unsigned int value, FILE *grf);

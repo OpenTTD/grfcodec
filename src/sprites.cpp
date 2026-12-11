@@ -177,7 +177,7 @@ static long uncompress(unsigned long size, uint8_t* in, unsigned long *insize, u
 	return datasize;
 }
 
-void SpriteInfo::writetobuffer(uint8_t *buffer, int grfcontversion)
+void SpriteInfo::writetobuffer(uint8_t *buffer, int grfcontversion) const
 {
 	int i = 0;
 	if (grfcontversion == 2) {
@@ -232,7 +232,7 @@ void SpriteInfo::readfromfile(const char *action, int grfcontversion, FILE *grf,
 	this->yrel = readword(action, grf);
 }
 
-static void writesprite(bool first, spritestorage *image_writer, spriteinfowriter *info_writer, std::span<CommonPixel> image, SpriteInfo info, int spriteno)
+static void writesprite(bool first, spritestorage *image_writer, spriteinfowriter *info_writer, std::span<CommonPixel> image, const SpriteInfo &info, int spriteno)
 {
 	image_writer->setsize(info.xdim, info.ydim);
 	info_writer->addsprite(first, image_writer->filename(), image_writer->curspritex(), image_writer->curspritey(), info);
@@ -627,7 +627,7 @@ long getlasttilesize()
 	return lasttilesize;
 }
 
-long encodetile(uint8_t **compressed_data, long *uncompressed_size, const CommonPixel *image, long imgsize, int sx, int sy, SpriteInfo inf, int docompress, int spriteno, bool has_mask, bool rgba, int grfcontversion)
+long encodetile(uint8_t **compressed_data, long *uncompressed_size, const CommonPixel *image, long imgsize, int sx, int sy, const SpriteInfo &inf, int docompress, int spriteno, bool has_mask, bool rgba, int grfcontversion)
 {
 	long tilesize = imgsize + 16L * sy;
 	bool long_format = false;
@@ -758,7 +758,7 @@ long encodetile(uint8_t **compressed_data, long *uncompressed_size, const Common
 	}
 }
 
-long encoderegular(uint8_t **compressed_data, const uint8_t *image, long imgsize, SpriteInfo inf, int docompress, int spriteno, int grfcontversion)
+long encoderegular(uint8_t **compressed_data, const uint8_t *image, long imgsize, const SpriteInfo &inf, int docompress, int spriteno, int grfcontversion)
 {
 	const int infobytes = SpriteInfo::Size(grfcontversion);
 	long compsize = imgsize + 24 + infobytes, uncompsize = compsize + infobytes;
@@ -842,7 +842,7 @@ long encoderegular(uint8_t **compressed_data, const uint8_t *image, long imgsize
 	return realcompsize;
 }
 
-void writesprite(FILE *grf, const uint8_t *compressed_data, int compressed_size, int uncompressed_size, SpriteInfo inf, int spriteno, int grfcontversion)
+void writesprite(FILE *grf, const uint8_t *compressed_data, int compressed_size, int uncompressed_size, const SpriteInfo &inf, int spriteno, int grfcontversion)
 {
 	const int infobytes = SpriteInfo::Size(grfcontversion);
 	static const char *action = "writing real sprite";
