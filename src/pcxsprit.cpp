@@ -212,12 +212,12 @@ void pcxwrite::spritedone(int sx, int sy){
 
 	for(int cx=0, x=subofsx(cx,0);cx<sx&&maybeGlyph;cx++,x++)
 		for(int cy=0, y=subofsy(cy,0);cy<sy;cy++,y++)
-			maybeGlyph &= (band[y][x].m < 3);
+			maybeGlyph &= (bands[y][x].m < 3);
 
 	if (!maybeGlyph)
 		for(int cx=0, x=subofsx(cx,0);cx<sx;cx++,x++)
 			for(int cy=0, y=subofsy(cy,0);cy<sy;cy++,y++)
-				band[y][x].m = (*putcolourmap)[band[y][x].m];
+				bands[y][x].m = (*putcolourmap)[bands[y][x].m];
 }
 
 void pcxwrite::writeheader()
@@ -288,9 +288,7 @@ void pcxread::startsubimage(int x, int y, int sx, int sy)
 		exit(2);
 	}
 
-	if (sy > bandlines) {	// don't have enough lines in memory, read rest
-		alloclines(sy);
-	}
+	alloclines(sy);
 
 	if (y > totaly) {	// doesn't start right at the top -> delete extra lines
 		expirelines(y - totaly);
