@@ -53,7 +53,7 @@ void pngwrite::filedone(int final)
 				PNG_COMPRESSION_TYPE_DEFAULT, PNG_FILTER_TYPE_DEFAULT);
 
 			// Set the palette data
-			png_set_PLTE(png, info, (png_color*)pcxwrite::palette, 256);
+			png_set_PLTE(png, info, reinterpret_cast<const png_color *>(pcxwrite::palette), 256);
 		} else {
 			// Store the final image's size
 			png_set_IHDR(png, info, sx, totaly, 8, PNG_COLOR_TYPE_RGBA, PNG_INTERLACE_NONE,

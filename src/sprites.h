@@ -68,23 +68,23 @@ struct SpriteInfo {
 };
 
 class spriteinfowriter {
-	public:
-	virtual ~spriteinfowriter() {}
+public:
+	virtual ~spriteinfowriter() = default;
 	virtual void addsprite(bool /* first */, const char * /* filename */, int /* y */, int /*x*/, SpriteInfo /*info*/) { };
 	virtual void adddata(uint /*size*/, uint8_t * /*data*/) { };
 };
 
 class spritestorage {
-	public:
-	virtual ~spritestorage(){}
-	virtual void newsprite() {};
-	virtual void setsize(int /*sx*/, int /*sy*/) {};
-	virtual int  curspritex() {return 0;};
-	virtual int  curspritey() {return 0;};
-	virtual const char *filename(){return nullptr;};
-	virtual void newrow() {};
-	virtual void nextpixel(CommonPixel /*colour*/) {};
-	virtual void spritedone(int /*sx*/, int /*sy*/) {};
+public:
+	virtual ~spritestorage() = default;
+	virtual void newsprite() {}
+	virtual void setsize(int /*sx*/, int /*sy*/) {}
+	virtual int  curspritex() {return 0;}
+	virtual int  curspritey() {return 0;}
+	virtual const char *filename(){return nullptr;}
+	virtual void newrow() {}
+	virtual void nextpixel(CommonPixel /*colour*/) {}
+	virtual void spritedone(int /*sx*/, int /*sy*/) {}
 	virtual void spritedone() {};
 };
 

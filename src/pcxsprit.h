@@ -6,25 +6,24 @@
 #include "sprites.h"
 
 class pcxwrite : public pcxfile, public spritestorage {
-	public:
+public:
 	pcxwrite(std::unique_ptr<multifile> &&mfile);
 
-	virtual void filedone(int final);
-	virtual void filestart(bool paletted);
+	void filedone(int final) override;
+	void filestart(bool paletted) override;
 
-	virtual void newsprite() {spriteno++; };
-	virtual void startsubimage(int x, int y, int sx, int sy);
-	virtual void setline(CommonPixel *band);
+	void newsprite() override { spriteno++; }
+	void startsubimage(int x, int y, int sx, int sy) override;
+	void setline(CommonPixel *band) override;
 
-	virtual void setsize(int sx, int sy)
-		{ startsubimage(-1, -1, sx, sy); };
-	virtual int  curspritex() {return subimagex();};
-	virtual int  curspritey() {return subimagey();};
-	virtual const char *filename(){return pcxfile::filename();};
-	virtual void newrow() { newline(); };
-	virtual void nextpixel(CommonPixel colour) { streamputpixel(colour); };
-	virtual void spritedone() {};
-	virtual void spritedone(int sx, int sy);
+	void setsize(int sx, int sy) override { startsubimage(-1, -1, sx, sy); }
+	int curspritex() override { return subimagex(); }
+	int curspritey() override { return subimagey(); }
+	const char *filename() override { return pcxfile::filename(); }
+	void newrow() override { newline(); }
+	void nextpixel(CommonPixel colour) override { streamputpixel(colour); }
+	void spritedone() override {}
+	void spritedone(int sx, int sy) override;
 
 
 	void writeheader();
@@ -34,10 +33,10 @@ class pcxwrite : public pcxfile, public spritestorage {
 	void setpalette(const uint8_t *palette);
 	//void setpalette(FILE *palfile);
 
-	protected:
+protected:
 	const uint8_t *palette;
 
-	private:
+private:
 	void showspriteno();
 
 	CommonPixel background;
@@ -52,10 +51,10 @@ class pcxread : public pcxfile {
 	public:
 	pcxread(std::unique_ptr<singlefile> &&mfile);
 
-	virtual void filestart(bool paletted);
+	void filestart(bool paletted) override;
 
-	virtual void startsubimage(int x, int y, int sx, int sy);
-	virtual void setline(CommonPixel *band);
+	void startsubimage(int x, int y, int sx, int sy) override;
+	void setline(CommonPixel *band) override;
 
 	void readheader();
 

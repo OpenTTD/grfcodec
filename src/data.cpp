@@ -1154,7 +1154,7 @@ struct dat{
 #undef END_DATA
 #define DATA() static const dat datafiles[]={
 #define DATA_FILE(name)\
-	{(char*)_dat##name,"/.nforenum/" #name ".dat",sizeof(_dat##name)-1},\
+	{reinterpret_cast<const char *>(_dat##name),"/.nforenum/" #name ".dat",sizeof(_dat##name)-1},\
 
 #define END_DATA() };
 #define NFORENUM_DIR_LEN (11)

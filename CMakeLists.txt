@@ -37,7 +37,18 @@ if(MSVC)
 elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
 	add_compile_options(
 		-Wall
+		-Wcast-qual
 		-Wextra
+		-Wsign-compare
+		-Wundef
+		-Wpointer-arith
+		-Wwrite-strings
+		-Wredundant-decls
+		-Wformat-security
+		-Wformat=2
+		-Winit-self
+		-Wnon-virtual-dtor
+		-Wsuggest-override
 		-Wno-format-nonliteral
 	)
 endif()

@@ -35,9 +35,9 @@ class singlefile : public multifile {
 
 	void setfile(FILE *file);
 
-	virtual FILE *curfile()  { return thefile; };
-	virtual const char *filename() { return thefilename; };
-	virtual const char *getdirectory() { return directory; };
+	FILE *curfile() override { return thefile; };
+	const char *filename() override { return thefilename; };
+	const char *getdirectory() override { return directory; };
 
 	private:
 	char *thefilename, *directory;

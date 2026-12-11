@@ -64,8 +64,8 @@ class infowriter : public spriteinfowriter {
 	infowriter(FILE *info, int useplaintext, const char *directory);
 
 	void flush();
-	virtual void addsprite(bool first, const char *filename, int x, int y, SpriteInfo info);
-	virtual void adddata(uint size, uint8_t *data);
+	void addsprite(bool first, const char *filename, int x, int y, SpriteInfo info) override;
+	void adddata(uint size, uint8_t *data) override;
 
 	void done(int count);
 
