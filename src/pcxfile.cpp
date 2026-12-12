@@ -173,7 +173,7 @@ void pcxfile::initline(int y)
 		printf("%s: y=%d larger than bandlines=%d\n", this->filename(), y, bandlines);
 		exit(2);
 	}
-	setline(band[y]);
+	setline({band[y], band[y] + sx});
 };
 
 
@@ -348,46 +348,37 @@ void pcxfile::encodebytes(const CommonPixel &pixel, int num)
 	}
 }
 
-void pcxfile::decodebytes(CommonPixel buffer[], int num)
+void pcxfile::decodebytes(std::span<CommonPixel> band)
 {
 	uint8_t byte = 0;
-	int thisrun, used;
 
 	if (codecing != 2) {
 		printf("%s: I'm not decoding, but am supposed to return a byte?\n", this->filename());
 		exit(2);
 	}
 
-	thisrun = run;
-	if (thisrun) {
-		used = run;
-		if (used > num)
-			used = num;
-		for (int i = 0; i < used; i++) buffer[i].m = byte;
-		buffer += used;
-		num -= used;
-		thisrun -= used;
+	auto it = band.begin();
+
+	if (run > 0) {
+		int used = std::min<int>(run, std::distance(it, band.end()));
+		for (int i = 0; i < used; ++i, ++it) it->m = byte;
+		run -= used;
 	}
 
-	while (num) {
+	while (it != band.end()) {
 		byte = fgetc(curfile);
-		if ( (byte & 0xc0) == 0xc0) {	// it's a run of equal bytes
-			thisrun = byte & 0x3f;
+		if ((byte & 0xc0) == 0xc0) { // it's a run of equal bytes
+			run = byte & 0x3f;
 			byte = fgetc(curfile);
 
-			used = thisrun;
-			if (used > num)
-				used = num;
-			for (int i = 0; i < used; i++) buffer[i].m = byte;
-			buffer += used;
-			num -= used;
-			thisrun -= used;
+			int used = std::min<int>(run, std::distance(it, band.end()));
+			for (int i = 0; i < used; ++i, ++it) it->m = byte;
+			run -= used;
 		} else {
-			(buffer++)->m = byte;
-			num--;
+			it->m = byte;
+			++it;
 		}
 	}
-	run = thisrun;
 
 	return;
 }

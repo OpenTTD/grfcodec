@@ -101,7 +101,7 @@ class pcxfile {
 	void alloclines(int newlines);
 	void expirelines(int oldlines);
 	void initline(int y);
-	virtual void setline(CommonPixel* /*band*/) { };
+	virtual void setline(std::span<CommonPixel> /*band*/) { };
 	void endimage();
 
 	virtual void startsubimage(int /*x*/, int /*y*/, int /*sx*/, int /*sy*/) { };
@@ -135,7 +135,7 @@ public:
 	void startencoding();
 	virtual void encodebytes(const CommonPixel &pixel, int num);
 	virtual void encodebytes(std::span<const CommonPixel> band);
-	void decodebytes(CommonPixel buffer[], int num);
+	void decodebytes(std::span<CommonPixel> band);
 	void endencoding();
 
 	int subofsx(int x, int checkbound);

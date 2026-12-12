@@ -34,7 +34,7 @@ class pngread: public pcxread {
 	~pngread() override;
 
 	void filestart(bool paletted) override;
-	void setline(CommonPixel *band) override;
+	void setline(std::span<CommonPixel> band) override;
 
 	private:
 	std::unique_ptr<multifile> mfile;
