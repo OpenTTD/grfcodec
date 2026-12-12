@@ -269,7 +269,7 @@ void pcxfile::newband()
 
 	for (y=0; y<thisbandy; y++) {
 		startencoding();
-		encodebytes(band[y], sx);
+		encodebytes({band[y], band[y] + sx});
 		endencoding();
 	}
 
@@ -303,28 +303,24 @@ void pcxfile::startdecoding()
 	codecing = 2;
 }
 
-void pcxfile::encodebytes(const CommonPixel *buffer, int num)
+void pcxfile::encodebytes(std::span<const CommonPixel> band)
 {
-	int thisrun;
-	uint8_t byte;
-
 	if (codecing != 1) {
 		printf("%s: I'm not encoding, but got a byte?\n", this->filename());
 		exit(2);
 	}
 
-	while (num) {
-		byte = (buffer++)->m;
-		num--;
+	for (auto it = band.begin(); it != band.end(); /* nothing */) {
+		uint8_t byte = it->m;
+		++it;
 
-		thisrun = 1;
-		while (num && (byte == buffer->m) && (thisrun < 0x3f)) {
+		int thisrun = 1;
+		while (it != band.end() && (byte == it->m) && (thisrun < 0x3f)) {
 			thisrun++;
-			buffer++;
-			num--;
+			++it;
 		}
 
-		if ((thisrun > 1) || ( (byte & 0xc0) == 0xc0) )
+		if (thisrun > 1 || (byte & 0xc0) == 0xc0)
 			fputc(thisrun | 0xc0, curfile);
 		fputc(byte, curfile);
 	}

@@ -19,6 +19,7 @@
 \*****************************************/
 
 #include <memory>
+#include <span>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -135,7 +136,7 @@ public:
 	void startdecoding();
 	void startencoding();
 	virtual void encodebytes(const CommonPixel &pixel, int num);
-	virtual void encodebytes(const CommonPixel *buffer, int num);
+	virtual void encodebytes(std::span<const CommonPixel> band);
 	void decodebytes(CommonPixel buffer[], int num);
 	void endencoding();
 
