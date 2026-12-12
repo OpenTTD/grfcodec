@@ -1,5 +1,6 @@
 /* A class for dealing with .NFO files */
 
+#include <algorithm>
 #include <ctype.h>
 #include <fstream>
 #include <sstream>
@@ -84,25 +85,37 @@ inforeader::inforeader(char *fn, int grfcontversion)
 }
 
 void inforeader::PrepareReal(const SpriteInfo&info){
-	int oldy=inf.ypos;
 	inf=info;
-	if ( inf.forcereopen || !imgfile || inf.name != imgname || oldy > inf.ypos) {
+	if (!imgfile || inf.name != imgname || inf.ypos < imgfile->gettotaly()) {
 		// new file
 		imgname = inf.name;
-		if (_interactive) {
-			printf("Loading %s\n", imgname.c_str());
+
+		auto it = std::ranges::find_if(imgfiles, [&info](const auto &file) { return info.name == file->filename(); });
+		if (it != imgfiles.end() && inf.ypos >= (*it)->gettotaly()) {
+			/* Switch to the existing file. */
+			imgfile = it->get();
+			/* Move file to begining. */
+			if (it != imgfiles.begin()) std::rotate(imgfiles.begin(), it, it + 1);
+		} else {
+			if (_interactive) {
+				printf("Loading %s\n", imgname.c_str());
+			}
+
+			/* Limit of 16 to avoid having too many files open. Least recently used file is at the back. */
+			if (imgfiles.size() >= 16) imgfiles.pop_back();
+
+			/* Open a file for the first time, and put it at the start of the list. */
+			imgfile = imgfiles.emplace(imgfiles.begin(), MakeReader())->get();
+			if (!imgfile) {
+				printf("\nError: can't open %s\n", imgname.c_str());
+				exit(2);
+			}
+
+			if (colourmap != nullptr)
+				imgfile->installreadmap(*colourmap);
+
+			imgfile->startimage(inf.depth!=DEPTH_32BPP, 0, 0, 0, 0);
 		}
-
-		imgfile = MakeReader();
-		if (!imgfile) {
-			printf("\nError: can't open %s\n", imgname.c_str());
-			exit(2);
-		}
-
-		if (colourmap != nullptr)
-			imgfile->installreadmap(*colourmap);
-
-		imgfile->startimage(inf.depth!=DEPTH_32BPP, 0, 0, 0, 0);
 	}
 
 	sx = inf.xdim;

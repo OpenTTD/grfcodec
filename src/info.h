@@ -26,7 +26,8 @@ class inforeader {
 	void PrepareReal(const SpriteInfo &info);
 	int getsprite(CommonPixel *sprite);
 
-	std::unique_ptr<pcxread> imgfile;
+	std::vector<std::unique_ptr<pcxread>> imgfiles; ///< Image files that have been opened, most recently used at the front.
+	pcxread *imgfile = nullptr; // Currently active image file, owned by imgfiles.
 
 	protected:
 
