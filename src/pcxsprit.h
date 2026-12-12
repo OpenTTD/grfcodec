@@ -16,7 +16,7 @@ public:
 
 	void newsprite() override { spriteno++; }
 	void startsubimage(int x, int y, int sx, int sy) override;
-	void setline(CommonPixel *band) override;
+	void setline(std::span<CommonPixel> band) override;
 
 	void setsize(int sx, int sy) override { startsubimage(-1, -1, sx, sy); }
 	int curspritex() override { return subimagex(); }
@@ -55,7 +55,7 @@ class pcxread : public pcxfile {
 	void filestart(bool paletted) override;
 
 	void startsubimage(int x, int y, int sx, int sy) override;
-	void setline(CommonPixel *band) override;
+	void setline(std::span<CommonPixel> band) override;
 
 	void readheader();
 

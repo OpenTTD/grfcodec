@@ -15,6 +15,7 @@
 *                                         *
 \*****************************************/
 
+#include <algorithm>
 #include <stdlib.h>
 //#include <mem.h>
 
@@ -41,8 +42,6 @@ pcxfile::pcxfile()
 	px = 0;
 	py = 0;
 	bandy = -1;
-	bandlines = 0;
-	band = nullptr;
 	run = 0;
 	curfile = nullptr;
 	mfile = nullptr;
@@ -50,15 +49,6 @@ pcxfile::pcxfile()
 	codecing = 0;
 	paletted = true;
 
-}
-
-pcxfile::~pcxfile()
-{
-	if (band) {
-		for (int i=0; i<bandlines; i++)
-			delete[](band[i]);
-		delete[](band);
-	}
 }
 
 void pcxfile::setfile(std::unique_ptr<multifile> &&mfile)
@@ -113,67 +103,36 @@ void pcxfile::startimage(bool paletted, int sx, int sy, int bandx, int bandy)
 
 	newfile(paletted, sx);
 
-	if (bandy > bandlines)
-		alloclines(bandy);
+	alloclines(bandy);
 
 	thisbandy = bandy;
 }
 
-void pcxfile::alloclines(int newlines)
+void pcxfile::alloclines(size_t newlines)
 {
-	CommonPixel **newband, **oldband = band;
-
-	if (newlines <= bandlines)
-		return;
-
-	newband = new CommonPixel*[newlines];
-	if (!newband) {
-		printf("%s: Error allocating band array\n", this->filename());
-		exit(2);
+	while (bands.size() < newlines) {
+		initline(bands.emplace_back(sx));
 	}
-
-	int i;
-	for (i=0; i<bandlines; i++)
-		newband[i] = oldband[i];
-
-	for (i=bandlines; i<newlines; i++) {
-		newband[i] = new CommonPixel[sx];
-		if (!(newband[i])) {
-			printf("%s: Error allocating new band lines\n", this->filename());
-			exit(2);
-		}
-	}
-
-	delete[](band);
-
-	band = newband;
-	i = bandlines;
-	bandlines = newlines;
-
-	for (; i<newlines; i++)
-		initline(i);
 }
 
-void pcxfile::expirelines(int oldlines)
+void pcxfile::expirelines(size_t oldlines)
 {
-	for (int i=0; i<oldlines; i++) {
-		CommonPixel *old = band[0];
-		memmove( &(band[0]), &(band[1]), (bandlines-1)*sizeof(band[0]));
-		band[bandlines-1] = old;
+	size_t ey = totaly + bands.size();
+
+	/* oldlines may be larger than the number of bands. Expire one line at
+	 * a time, as we need to read each line too. */
+	for (size_t i = 0; i != oldlines; ++i) {
+		/* Move the first element to the end so we can reuse the line's allocation. */
+		std::rotate(bands.begin(), bands.begin() + 1, bands.end());
 
 		// Attempt to prevent reading past the end of file
-		if (i + totaly + bandlines < pcxfile::sy)
-			initline(bandlines - 1);
+		if (static_cast<int>(i + ey) < sy) initline(bands.back());
 	}
 }
 
-void pcxfile::initline(int y)
+void pcxfile::initline(std::span<CommonPixel> band)
 {
-	if (y >= bandlines) {
-		printf("%s: y=%d larger than bandlines=%d\n", this->filename(), y, bandlines);
-		exit(2);
-	}
-	setline(band[y]);
+	setline(band);
 };
 
 
@@ -185,13 +144,7 @@ void pcxfile::endimage()
 	if (run)
 		endencoding();
 
-	if (band) {
-		int i;
-		for (i=0; i<bandlines; i++)
-			delete[](band[i]);
-		delete[](band);
-		band = nullptr;
-	}
+	bands.clear();
 
 	filedone(true);
 }
@@ -207,7 +160,7 @@ void pcxfile::streamputpixel(CommonPixel colour)
 	int x = subofsx(cx, 1);
 	int y = subofsy(cy, 1);
 
-	band[y][x] = colour; // Colour mapping moved to pcxwrite::spritedone
+	bands[y][x] = colour; // Colour mapping moved to pcxwrite::spritedone
 	cx++;
 }
 
@@ -229,7 +182,7 @@ CommonPixel pcxfile::streamgetpixel()
 	if (x < 0 || y < 0)
 		return CommonPixel(0, 0, 0, 0, 255);
 	else
-		return band[y][x];
+		return bands[y][x];
 }
 
 extern bool _mapAll;
@@ -254,27 +207,26 @@ void pcxfile::streamgetpixel(CommonPixel *buffer, unsigned long datasize)
 void pcxfile::putpixel(int x, int y, CommonPixel colour)
 {
 	colour.m = (*putcolourmap)[colour.m];
-	band[subofsy(y, 1)][subofsx(x, 1)] = colour;
+	bands[subofsy(y, 1)][subofsx(x, 1)] = colour;
 }
 
 void pcxfile::newband()
 {
-	int i, y;
-
 	if ( (totaly + thisbandy > sy) && (thisbandy <= sy) ) {	// would be too large
 		newfile(this->paletted, sx);
 	}
 
 	totaly += thisbandy;
 
-	for (y=0; y<thisbandy; y++) {
+	for (int y = 0; y < thisbandy; y++) {
 		startencoding();
-		encodebytes(band[y], sx);
+		encodebytes(bands[y]);
 		endencoding();
 	}
 
-	for (i=0; i<bandlines; i++)
-		initline(i);
+	for (std::span<CommonPixel> band : bands) {
+		initline(band);
+	}
 
 	subx=0;
 	px=0;
@@ -303,28 +255,24 @@ void pcxfile::startdecoding()
 	codecing = 2;
 }
 
-void pcxfile::encodebytes(const CommonPixel *buffer, int num)
+void pcxfile::encodebytes(std::span<const CommonPixel> band)
 {
-	int thisrun;
-	uint8_t byte;
-
 	if (codecing != 1) {
 		printf("%s: I'm not encoding, but got a byte?\n", this->filename());
 		exit(2);
 	}
 
-	while (num) {
-		byte = (buffer++)->m;
-		num--;
+	for (auto it = band.begin(); it != band.end(); /* nothing */) {
+		uint8_t byte = it->m;
+		++it;
 
-		thisrun = 1;
-		while (num && (byte == buffer->m) && (thisrun < 0x3f)) {
+		int thisrun = 1;
+		while (it != band.end() && (byte == it->m) && (thisrun < 0x3f)) {
 			thisrun++;
-			buffer++;
-			num--;
+			++it;
 		}
 
-		if ((thisrun > 1) || ( (byte & 0xc0) == 0xc0) )
+		if (thisrun > 1 || (byte & 0xc0) == 0xc0)
 			fputc(thisrun | 0xc0, curfile);
 		fputc(byte, curfile);
 	}
@@ -352,46 +300,37 @@ void pcxfile::encodebytes(const CommonPixel &pixel, int num)
 	}
 }
 
-void pcxfile::decodebytes(CommonPixel buffer[], int num)
+void pcxfile::decodebytes(std::span<CommonPixel> band)
 {
 	uint8_t byte = 0;
-	int thisrun, used;
 
 	if (codecing != 2) {
 		printf("%s: I'm not decoding, but am supposed to return a byte?\n", this->filename());
 		exit(2);
 	}
 
-	thisrun = run;
-	if (thisrun) {
-		used = run;
-		if (used > num)
-			used = num;
-		for (int i = 0; i < used; i++) buffer[i].m = byte;
-		buffer += used;
-		num -= used;
-		thisrun -= used;
+	auto it = band.begin();
+
+	if (run > 0) {
+		int used = std::min<int>(run, std::distance(it, band.end()));
+		for (int i = 0; i < used; ++i, ++it) it->m = byte;
+		run -= used;
 	}
 
-	while (num) {
+	while (it != band.end()) {
 		byte = fgetc(curfile);
-		if ( (byte & 0xc0) == 0xc0) {	// it's a run of equal bytes
-			thisrun = byte & 0x3f;
+		if ((byte & 0xc0) == 0xc0) { // it's a run of equal bytes
+			run = byte & 0x3f;
 			byte = fgetc(curfile);
 
-			used = thisrun;
-			if (used > num)
-				used = num;
-			for (int i = 0; i < used; i++) buffer[i].m = byte;
-			buffer += used;
-			num -= used;
-			thisrun -= used;
+			int used = std::min<int>(run, std::distance(it, band.end()));
+			for (int i = 0; i < used; ++i, ++it) it->m = byte;
+			run -= used;
 		} else {
-			(buffer++)->m = byte;
-			num--;
+			it->m = byte;
+			++it;
 		}
 	}
-	run = thisrun;
 
 	return;
 }
@@ -418,7 +357,7 @@ int pcxfile::subofsx(int x, int checkbound)
 int pcxfile::subofsy(int y, int checkbound)
 {
 	int ofsy = y + dy;
-	if (ofsy >= bandlines) {
+	if (static_cast<size_t>(ofsy) >= bands.size()) {
 		if (checkbound) {
 			printf("\n%s: ofsy too large\n", this->filename());
 			exit(2);

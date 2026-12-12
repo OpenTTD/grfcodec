@@ -19,9 +19,11 @@
 \*****************************************/
 
 #include <memory>
+#include <span>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <vector>
 
 #include "colourmap.h"
 #include "typesize.h"
@@ -83,7 +85,7 @@ struct pcxheader {
 
 class pcxfile {
 	public:
-	virtual ~pcxfile();
+	virtual ~pcxfile() = default;
 
 	virtual const char *filename() { return mfile->filename(); };
 	virtual FILE *getnextfile() { return mfile->nextfile(); };
@@ -97,10 +99,10 @@ class pcxfile {
 	void newfile(bool paletted, int sx);
 	void newheader(int sx);
 	void startimage(bool paletted, int sx, int sy, int bandx, int bandy);
-	void alloclines(int newlines);
-	void expirelines(int oldlines);
-	void initline(int y);
-	virtual void setline(CommonPixel* /*band*/) { };
+	void alloclines(size_t newlines);
+	void expirelines(size_t oldlines);
+	void initline(std::span<CommonPixel> band);
+	virtual void setline(std::span<CommonPixel> /*band*/) { };
 	void endimage();
 
 	virtual void startsubimage(int /*x*/, int /*y*/, int /*sx*/, int /*sy*/) { };
@@ -133,8 +135,8 @@ public:
 	void startdecoding();
 	void startencoding();
 	virtual void encodebytes(const CommonPixel &pixel, int num);
-	virtual void encodebytes(const CommonPixel *buffer, int num);
-	void decodebytes(CommonPixel buffer[], int num);
+	virtual void encodebytes(std::span<const CommonPixel> band);
+	void decodebytes(std::span<CommonPixel> band);
 	void endencoding();
 
 	int subofsx(int x, int checkbound);
@@ -149,14 +151,13 @@ public:
 	    dx, dy,			// subimage pos x, y (rel to subx, 0)
 	    bandx, bandy, thisbandy,	// default band x, y, current band y
 	    totaly;			// total lines written so far
-	int bandlines;
 	int codecing;
 	bool paletted;
 
 	const ColourMap *getcolourmap = &default_colourmap; ///< Colour map used when reading.
 	const ColourMap *putcolourmap = &default_colourmap; ///< Colour map used when writing.
 
-	CommonPixel **band;
+	std::vector<std::vector<CommonPixel>> bands;
 
 	private:
 

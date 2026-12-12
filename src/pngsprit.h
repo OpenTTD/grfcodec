@@ -18,7 +18,7 @@ class pngwrite: public pcxwrite {
 
 	protected:
 	void encodebytes(const CommonPixel &pixel, int num) override;
-	void encodebytes(const CommonPixel *buffer, int num) override;
+	void encodebytes(std::span<const CommonPixel> band) override;
 
 	private:
 	png_struct *png;
@@ -34,7 +34,7 @@ class pngread: public pcxread {
 	~pngread() override;
 
 	void filestart(bool paletted) override;
-	void setline(CommonPixel *band) override;
+	void setline(std::span<CommonPixel> band) override;
 
 	private:
 	std::unique_ptr<multifile> mfile;

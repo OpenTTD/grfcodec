@@ -108,10 +108,11 @@ void pngwrite::encodebytes(const CommonPixel &pixel, int num)
 	}
 }
 
-void pngwrite::encodebytes(const CommonPixel *buffer, int num)
+void pngwrite::encodebytes(std::span<const CommonPixel> band)
 {
-	for (int i = 0; i < num; i++)
-		this->encodebytes(buffer[i], 1);
+	for (const CommonPixel &p : band) {
+		this->encodebytes(p, 1);
+	}
 }
 
 /***********************\
@@ -138,7 +139,7 @@ pngread::~pngread()
 	}
 }
 
-void pngread::setline(CommonPixel *band)
+void pngread::setline(std::span<CommonPixel> band)
 {
 	uint8_t *row;
 	if (whole_image != nullptr) {
@@ -150,14 +151,14 @@ void pngread::setline(CommonPixel *band)
 		row = line_buffer;
 	}
 
-	for (int i = 0; i < sx; i++) {
+	for (CommonPixel &p : band) {
 		if (paletted) {
-			band[i].m = row[i];
+			p.m = *row++;
 		} else {
-			band[i].r = row[i * 4];
-			band[i].g = row[i * 4 + 1];
-			band[i].b = row[i * 4 + 2];
-			band[i].a = row[i * 4 + 3];
+			p.r = *row++;
+			p.g = *row++;
+			p.b = *row++;
+			p.a = *row++;
 		}
 	}
 }
