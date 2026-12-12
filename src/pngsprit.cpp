@@ -108,10 +108,11 @@ void pngwrite::encodebytes(const CommonPixel &pixel, int num)
 	}
 }
 
-void pngwrite::encodebytes(const CommonPixel *buffer, int num)
+void pngwrite::encodebytes(std::span<const CommonPixel> band)
 {
-	for (int i = 0; i < num; i++)
-		this->encodebytes(buffer[i], 1);
+	for (const CommonPixel &p : band) {
+		this->encodebytes(p, 1);
+	}
 }
 
 /***********************\

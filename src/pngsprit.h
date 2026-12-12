@@ -18,7 +18,7 @@ class pngwrite: public pcxwrite {
 
 	protected:
 	void encodebytes(const CommonPixel &pixel, int num) override;
-	void encodebytes(const CommonPixel *buffer, int num) override;
+	void encodebytes(std::span<const CommonPixel> band) override;
 
 	private:
 	png_struct *png;
