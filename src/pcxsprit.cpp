@@ -200,9 +200,9 @@ void pcxwrite::showspriteno()
 	}
 }
 
-void pcxwrite::setline(CommonPixel *band)
+void pcxwrite::setline(std::span<CommonPixel> band)
 {
-	for (int i = 0; i < sx; i++) band[i] = background;
+	std::fill(band.begin(), band.end(), background);
 }
 
 void pcxwrite::spritedone(int sx, int sy){
@@ -307,11 +307,10 @@ void pcxread::startsubimage(int x, int y, int sx, int sy)
 	dy = 0;
 }
 
-void pcxread::setline(CommonPixel *band)
+void pcxread::setline(std::span<CommonPixel> band)
 {
 	startdecoding();
-
-	decodebytes(band, sx);
+	decodebytes(band);
 }
 
 extern bool _force;
