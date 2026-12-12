@@ -14,7 +14,7 @@ class pngwrite: public pcxwrite {
 	~pngwrite() override;
 
 	void filestart(bool) override;
-	void filedone(int final) override;
+	void filedone(bool final) override;
 
 	protected:
 	void encodebytes(const CommonPixel &pixel, int num) override;

@@ -70,7 +70,7 @@ void pcxfile::setfile(std::unique_ptr<multifile> &&mfile)
 void pcxfile::newfile(bool paletted, int sx)
 {
 	if (curfile) {    	// do we already have a file
-		filedone(1);
+		filedone(false);
 	}
 
 	// is it really a new file, or still the old one?
@@ -193,7 +193,7 @@ void pcxfile::endimage()
 		band = nullptr;
 	}
 
-	filedone(1);
+	filedone(true);
 }
 
 void pcxfile::newline()
@@ -282,7 +282,7 @@ void pcxfile::newband()
 	thisbandy = bandy;
 
 	// while testing only...
-//  filedone(0);
+//  filedone(false);
 }
 
 void pcxfile::startencoding()

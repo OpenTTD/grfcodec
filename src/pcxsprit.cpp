@@ -56,12 +56,12 @@ pcxwrite::pcxwrite(std::unique_ptr<multifile> &&mfile)
 	lastdigitx = -50;
 }
 
-void pcxwrite::filedone(int final)
+void pcxwrite::filedone(bool final)
 {
 	int y;
 
 	if (curfile) {
-		if (final) {
+		if (!final) {
 			// fill with blank lines to the right height if necessary
 			for (y=totaly; y<sy; y++) {
 				startencoding();

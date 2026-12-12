@@ -11,7 +11,7 @@ public:
 	pcxwrite(const pcxwrite &) = delete;
 	pcxwrite &operator=(const pcxwrite &) = delete;
 
-	void filedone(int final) override;
+	void filedone(bool final) override;
 	void filestart(bool paletted) override;
 
 	void newsprite() override { spriteno++; }
@@ -37,11 +37,11 @@ public:
 
 protected:
 	const uint8_t *palette;
+	CommonPixel background;
 
 private:
 	void showspriteno();
 
-	CommonPixel background;
 	CommonPixel border;
 	int borderskip, spriteno, lastdigitx;
 };
