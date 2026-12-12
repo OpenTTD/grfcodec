@@ -39,11 +39,21 @@ void pngwrite::filestart(bool)
 	}
 }
 
-void pngwrite::filedone(int final)
+void pngwrite::filedone(bool final)
 {
 	// Do not save the png until the grf file has been processed
-	if (final && png && cache.size() > 0)
+	if (png && cache.size() > 0)
 	{
+		if (!final) {
+			for (int y = totaly; y < sy; ++y) {
+				startencoding();
+				encodebytes(background, sx);
+				endencoding();
+			}
+
+			if (sy != -1) totaly = sy;
+		}
+
 		// Initialise libpng io
 		png_init_io(png, curfile);
 

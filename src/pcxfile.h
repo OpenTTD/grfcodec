@@ -88,7 +88,7 @@ class pcxfile {
 	virtual const char *filename() { return mfile->filename(); };
 	virtual FILE *getnextfile() { return mfile->nextfile(); };
 	virtual FILE *getcurfile() { return mfile->curfile(); };
-	virtual void filedone(int /*final*/) { };
+	virtual void filedone(bool /*final*/) { };
 	virtual void filestart(bool)
 		{ fseek(curfile, sizeof(header), SEEK_SET); };
 
