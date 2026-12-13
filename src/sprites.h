@@ -92,7 +92,6 @@ extern int maxx, maxy, maxs;
 
 int decodesprite(FILE *grf, spritestorage *imgpal, spritestorage *imgrgba, spriteinfowriter *writer, int spriteno, int grfcontversion);
 
-long getlasttilesize();
 long encodetile(uint8_t **compressed_data, long *uncompressed_size, const CommonPixel *image, long imgsize, int sx, int sy, const SpriteInfo &inf, int docompress, int spriteno, bool has_mask, bool rgba, int grfcontversion);
 long encoderegular(uint8_t **compressed_data, const uint8_t *image, long imgsize, const SpriteInfo &inf, int docompress, int spriteno, int grfcontversion);
 void writesprite(FILE *grf, const uint8_t *compressed_data, int compressed_size, int uncompressed_size, const SpriteInfo &inf, int spriteno, int grfcontversion);
