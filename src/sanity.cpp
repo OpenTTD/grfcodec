@@ -114,8 +114,6 @@ struct sanity {
 
 static sanity status;
 
-void Init123();
-void InitF();
 void ClearTextIDs();
 void Check0(PseudoSprite&);
 int  Check1(PseudoSprite&);
