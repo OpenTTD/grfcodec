@@ -620,13 +620,6 @@ static long realcompress(const uint8_t *in, long insize, uint8_t *out, long outs
 #pragma warning(default:4701)
 #endif
 
-static long lasttilesize;
-
-long getlasttilesize()
-{
-	return lasttilesize;
-}
-
 long encodetile(uint8_t **compressed_data, long *uncompressed_size, const CommonPixel *image, long imgsize, int sx, int sy, const SpriteInfo &inf, int docompress, int spriteno, bool has_mask, bool rgba, int grfcontversion)
 {
 	long tilesize = imgsize + 16L * sy;
@@ -748,8 +741,6 @@ long encodetile(uint8_t **compressed_data, long *uncompressed_size, const Common
 			long_format = true;
 			continue;
 		}
-
-		lasttilesize = tileofs;
 
 		*uncompressed_size = tileofs;
 		int result = encoderegular(compressed_data, tile, tileofs, inf, docompress, spriteno, grfcontversion);
