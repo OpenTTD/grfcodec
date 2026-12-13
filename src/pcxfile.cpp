@@ -79,14 +79,21 @@ void pcxfile::newfile(bool paletted, int sx)
 
 void pcxfile::newheader(int sx)
 {
-	const static pcxheader baseheader =
-	{ 10, 5, 1, 8,		// manuf, version, encoding, bpp
-	{0, 0, 65535, 65535},	// window[4]
-	{72, 72},		// dpi[2]
-	{0},			// cmap[48]
-	0, 1, -1, 1,		// reserved, nplanes, bpl, palinfo
-	{-1, -1},		// screen[2]
-	{0 }};			// filler[54]
+	static constexpr pcxheader baseheader = {
+		.manuf = 10,
+		.version = 5,
+		.encoding = 1,
+		.bpp = 8,
+		.window = {0, 0, 65535, 65535},
+		.dpi = {72, 72},
+		.cmap = {},
+		.reserved = 0,
+		.nplanes = 1,
+		.bpl = -1,
+		.palinfo = 1,
+		.screen = {-1, -1},
+		.filler = {}
+	};
 
 	header = baseheader;
 	header.window[2] = sx - 1;
