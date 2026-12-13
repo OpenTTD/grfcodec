@@ -188,7 +188,7 @@ void pcxwrite::showspriteno()
 	for (int i=0; spritenum[i]; i++) {
 		int digit = spritenum[i] - '0';
 		if (digit > 9)
-			digit += '0' - 'A';
+			digit += '0' - 'A' + 10;
 		for (int y=0; y<DIGITHEIGHT; y++) {
 			int pixels = digitlines[DIGITIND(digit,y)] >> DIGITSHR(digit);
 			for (int x=DIGITWIDTH-1; x>=0; x--) {
