@@ -1148,7 +1148,6 @@ struct dat{
 	uint len;
 };
 
-#undef _RENUM_DATA_H_INCLUDED_
 #undef DATA
 #undef DATA_FILE
 #undef END_DATA
@@ -1159,7 +1158,7 @@ struct dat{
 #define END_DATA() };
 #define NFORENUM_DIR_LEN (11)
 
-#include "data.h"
+#include "data_table.h"
 
 bool makedir(const std::string&dir,bool dieonfail=false){
 	if(dir==""){
