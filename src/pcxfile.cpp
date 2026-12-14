@@ -219,7 +219,7 @@ void pcxfile::putpixel(int x, int y, CommonPixel colour)
 
 void pcxfile::newband()
 {
-	if ( (totaly + thisbandy > sy) && (thisbandy <= sy) ) {	// would be too large
+	if (totaly + thisbandy >= sy && thisbandy < sy) { // would be too large
 		newfile(this->paletted, sx);
 	}
 
